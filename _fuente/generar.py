@@ -36,7 +36,7 @@ GENEROS = {
     "lecturas": [{"id": "libros", "nombre": "Libros"}, {"id": "articulos", "nombre": "Artículos"}],
 }
 ORDEN = ["breves", "largos", "lecturas"]
-GENERADAS = ["breves", "largos", "lecturas", "acerca", "quien-habita", "apoyar", "enviar", "terminos", "derechos-de-autor", "privacidad", "escritos"]
+GENERADAS = ["breves", "largos", "lecturas", "acerca", "quien-habita", "apoyar", "ofrendar", "enviar", "terminos", "derechos-de-autor", "privacidad", "escritos"]
 
 e = lambda s: html.escape(str(s), quote=True)
 
@@ -184,17 +184,17 @@ def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head=
     robots = "" if indexar else '<meta name="robots" content="noindex">'
     barra_html = '<span class="sep" aria-hidden="true"> · </span>'.join(
         f'<a href="{BASE}{r}"{" aria-current=\"page\"" if ruta.startswith(r) else ""}>{t}</a>'
-        for r, t in [("quien-habita/", "Quién habita"), ("apoyar/", "Apoyar"), ("enviar/", "Envía tu propuesta")])
+        for r, t in [("quien-habita/", "Quién habita"), ("ofrendar/", "Ofrendar"), ("enviar/", "Envía tu propuesta")])
     apoyo = SITIO.get("apoyo", {})
     banda_html = f"""
-<section class="support-band" aria-label="Apoyar este espacio">
+<section class="support-band" aria-label="Ofrendar a este espacio">
   <div class="wrap">
     <picture class="logo-banda"><source srcset="{BASE}assets/logo-mini.webp" type="image/webp"><img src="{BASE}assets/logo-mini.png" width="90" height="120" alt=""></picture>
     <div>
-      <h2>Sostener Ofrenda</h2>
+      <h2>Ofrendar</h2>
       <p>{e(apoyo.get("texto", ""))}</p>
     </div>
-    <a class="btn-light mono" href="{BASE}apoyar/">Hacer un aporte</a>
+    <a class="btn-light mono" href="{BASE}ofrendar/">Ofrendar</a>
   </div>
 </section>""" if banda else ""
     return f"""<!DOCTYPE html>
@@ -251,7 +251,7 @@ def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head=
       <li><a href="{BASE}largos/"><span class="mono">II</span><span>Textos largos</span></a></li>
       <li><a href="{BASE}lecturas/"><span class="mono">III</span><span>Lecturas que me atraviesan</span></a></li>
       <li><a href="{BASE}quien-habita/"><span class="mono">IV</span><span>Quién habita</span></a></li>
-      <li><a href="{BASE}apoyar/"><span class="mono">V</span><span>Apoyar</span></a></li>
+      <li><a href="{BASE}ofrendar/"><span class="mono">V</span><span>Ofrendar</span></a></li>
       <li><a href="{BASE}enviar/"><span class="mono">VI</span><span>Envía tu propuesta</span></a></li>
     </ol>
   </div>
@@ -265,7 +265,7 @@ def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head=
   <div class="wrap">
     <span class="mono">{e(SITIO['nombre'])} · {e(SITIO['autora'])} y voces invitadas</span>
     <nav class="mono" aria-label="Pie">
-      <a href="{BASE}breves/">Breves</a><a href="{BASE}largos/">Largos</a><a href="{BASE}lecturas/">Lecturas</a><a href="{BASE}quien-habita/">Quién habita</a><a href="{BASE}apoyar/">Apoyar</a><a href="{BASE}enviar/">Envía tu propuesta</a>
+      <a href="{BASE}breves/">Breves</a><a href="{BASE}largos/">Largos</a><a href="{BASE}lecturas/">Lecturas</a><a href="{BASE}quien-habita/">Quién habita</a><a href="{BASE}ofrendar/">Ofrendar</a><a href="{BASE}enviar/">Envía tu propuesta</a>
     </nav>
   </div>
   <div class="wrap pie-legal">
@@ -623,7 +623,7 @@ def escrito(x):
 {cuerpo_html(x)}
       </div>
       {final}
-      <div class="signoff"><span class="mono">{e(x.get('autor', SITIO['autora']))}</span><a class="mono" href="{BASE}apoyar/">Apoyar este espacio</a></div>
+      <div class="signoff"><span class="mono">{e(x.get('autor', SITIO['autora']))}</span><a class="mono" href="{BASE}ofrendar/">Ofrendar a este espacio</a></div>
       <nav class="pager" aria-label="Otros textos de la sección">{enlace(lista[i - 1] if i > 0 else None, "← Anterior")}{enlace(lista[i + 1] if i + 1 < len(lista) else None, "Siguiente →")}</nav>
     </div>
   </article>
@@ -770,7 +770,7 @@ def enviar():
     return pagina("enviar/", "Envía tu propuesta", "Envía tu texto a Ofrenda: poesía, ensayo, crónica, literatura y lecturas.", cuerpo)
 
 
-ACTUALIZACION = "24 de noviembre de 2026"
+ACTUALIZACION = "28 de noviembre de 2026"
 LEGALES = [("terminos/", "Términos y condiciones"), ("derechos-de-autor/", "Derechos de autor"), ("privacidad/", "Datos personales")]
 NORMAS = {
     "ley23": "https://cancilleria.gov.co/normograma/compilacion/docs/ley_0023_1982.htm",
@@ -827,7 +827,7 @@ def terminos():
 <li>Puedes pedir en cualquier momento que se retire un texto tuyo publicado en Ofrenda escribiendo a {C}.</li>
 <li>La publicación no genera pago, salvo que se acuerde algo distinto por escrito.</li></ul>
 <p>Los datos que envíes con tu propuesta se tratan según la <a href="{BASE}privacidad/">política de datos personales</a>.</p>"""),
-        ("aportes", "Aportes y compras", """<p>Los aportes que se hacen desde la página Apoyar (Ko-fi o Bre-B) son voluntarios: sirven para sostener el sitio y no dan acceso a contenidos exclusivos. Los pagos los procesan esas plataformas y entidades financieras, con sus propios términos. Ofrenda no recibe ni guarda datos de tarjetas o cuentas.</p>
+        ("aportes", "Ofrendas y compras", """<p>Las ofrendas que se hacen desde la página Ofrendar (Ko-fi o Bre-B) son aportes voluntarios: sirven para sostener el sitio y no dan acceso a contenidos exclusivos. Los pagos los procesan esas plataformas y entidades financieras, con sus propios términos. Ofrenda no recibe ni guarda datos de tarjetas o cuentas.</p>
 <p>Cuando un libro se ofrece para la venta, la compra se hace en la tienda externa que se indica (por ejemplo, Amazon) y se rige por los términos de esa tienda. Ofrenda no procesa pagos de libros.</p>"""),
         ("enlaces", "Enlaces a otros sitios", """<p>Ofrenda puede enlazar a sitios de terceros (tiendas, plataformas de pago o normas oficiales). Ofrenda no controla esos sitios ni responde por su contenido o por sus políticas.</p>"""),
         ("responsabilidad", "Disponibilidad y responsabilidad", """<p>Ofrenda procura que el sitio funcione bien y esté disponible, pero puede tener interrupciones o errores. El sitio se ofrece tal como está, sin garantías de disponibilidad permanente.</p>"""),
@@ -871,9 +871,9 @@ def privacidad():
 <p>Esta política se rige por la {norma("ley1581", "Ley 1581 de 2012")} y sus decretos reglamentarios.</p>"""),
         ("datos", "Qué datos se recogen", f"""<ul><li><strong>Formulario de propuestas:</strong> nombre o firma, correo electrónico, lugar desde donde escribes (opcional), unas líneas sobre ti (que pueden incluir tus redes sociales, tu profesión o lo que te caracterice) y el texto o archivo que envías.</li>
 <li><strong>Correos:</strong> si escribes directamente, tu dirección de correo y lo que cuentes en el mensaje.</li>
-<li><strong>Aportes:</strong> los procesan Ko-fi, PayPal o tu banco. Ofrenda no recibe ni guarda datos de tarjetas o cuentas; puede recibir de esas plataformas el nombre y el mensaje que decidas dejar.</li>
+<li><strong>Ofrendas:</strong> los procesan Ko-fi, PayPal o tu banco. Ofrenda no recibe ni guarda datos de tarjetas o cuentas; puede recibir de esas plataformas el nombre y el mensaje que decidas dejar.</li>
 <li><strong>Preferencias de lectura:</strong> los ajustes del panel de lectura (tamaño de letra, colores, etc.) se guardan solo en tu navegador y no se envían a Ofrenda.</li></ul>
-<p>Ofrenda no usa cookies propias ni herramientas de analítica o publicidad. Los proveedores técnicos del sitio (GitHub, que lo aloja; Google Fonts, que entrega tipografías; y Ko-fi, en la página Apoyar) pueden registrar datos técnicos como la dirección IP según sus propias políticas.</p>
+<p>Ofrenda no usa cookies propias ni herramientas de analítica o publicidad. Los proveedores técnicos del sitio (GitHub, que lo aloja; Google Fonts, que entrega tipografías; y Ko-fi, en la página Ofrendar) pueden registrar datos técnicos como la dirección IP según sus propias políticas.</p>
 <p>Ofrenda no solicita datos sensibles. Te pedimos no incluirlos en tu propuesta ni en tus datos de contacto.</p>"""),
         ("finalidades", "Para qué se usan", """<ul><li>Leer y evaluar tu propuesta.</li>
 <li>Responderte y mantener contacto sobre ella.</li>
@@ -937,33 +937,33 @@ def apoyar():
             formas += (f'<li class="aporte">{cab}<div class="breb kofi"><div class="breb-marco">'
                        f'<p class="breb-et mono">Un gesto desde cualquier lugar</p>'
                        f'<div class="kofi-panel"><iframe id="kofiframe" src="{src}" '
-                       f'title="Hacer un aporte a Ofrenda en Ko-fi" loading="lazy" height="550"></iframe></div>'
+                       f'title="Ofrendar en Ko-fi" loading="lazy" height="550"></iframe></div>'
                        f'</div></div></li>')
         elif tipo == "breb" and o.get("llave"):
             qr = (f'<div class="breb-qr"><img src="{BASE}{e(o["qr"])}" width="600" height="600" '
-                  f'alt="Código QR de Bre-B para aportar a Ofrenda"></div>' if o.get("qr") else "")
+                  f'alt="Código QR de Bre-B para ofrendar"></div>' if o.get("qr") else "")
             formas += (f'<li class="aporte">{cab}<div class="breb"><div class="breb-marco">'
                        f'<p class="breb-et mono">Un gesto desde aquí</p>'
                        f'<div class="breb-cuerpo">{qr}<div class="breb-llave">'
                        f'<span class="mono">Llave Bre-B</span>'
                        f'<code class="llave">{e(o["llave"])}</code>'
                        f'<button class="copiar mono" type="button" data-copiar="{e(o["llave"])}">Copiar llave</button>'
-                       f'<p class="breb-nota">Antes de confirmar, tu app te mostrará el nombre de quien recibe con algunas letras ocultas (algo como MaXXX.. ZaXXX...), para que verifiques que el aporte llega a Ofrenda.</p>'
+                       f'<p class="breb-nota">Antes de confirmar, tu app te mostrará el nombre de quien recibe con algunas letras ocultas (algo como MaXXX.. ZaXXX...), para que verifiques que tu ofrenda llega a Ofrenda.</p>'
                        f'</div></div></div></div></li>')
         elif o.get("url"):
             formas += (f'<li class="way"><div><b>{e(o["plataforma"])}</b><small>{e(o.get("detalle", ""))}</small></div>'
-                       f'<a class="mono" href="{e(o["url"])}" target="_blank" rel="noopener">Aportar</a></li>')
+                       f'<a class="mono" href="{e(o["url"])}" target="_blank" rel="noopener">Ofrendar</a></li>')
     cuerpo = f"""<div class="wrap"><section class="page">
   <div>
-    <p class="mono">V — Apoyar</p>
-    <h1>Sostener Ofrenda</h1>
+    <p class="mono">V — Ofrendar</p>
+    <h1>Ofrendar</h1>
     <p class="big">{e(A.get("texto", ""))}</p>
     <ul class="ways">{formas}</ul>
-    <p class="note">Los aportes se procesan en la plataforma elegida; este sitio no guarda datos de pago. Gracias por leer.</p>
+    <p class="note">Las ofrendas se procesan en la plataforma elegida; este sitio no guarda datos de pago. Gracias por leer.</p>
   </div>
   <aside><picture class="logo-oficial"><source srcset="{BASE}assets/grabado-portada.webp" type="image/webp"><img src="{BASE}assets/grabado-portada.jpg" width="900" height="1200" loading="lazy" alt="Grabado de Ofrenda: una misma persona sentada, en tamaño grande y pequeño, con una cinta verde."></picture></aside>
 </section></div>"""
-    return pagina("apoyar/", "Apoyar", "Formas de apoyar Ofrenda, espacio de escritura.",
+    return pagina("ofrendar/", "Ofrendar", "Formas de ofrendar a Ofrenda, espacio de escritura.",
                   cuerpo, banda=False)
 
 
@@ -1005,7 +1005,8 @@ escribir("terminos/index.html", terminos())
 escribir("derechos-de-autor/index.html", derechos())
 escribir("privacidad/index.html", privacidad())
 escribir("acerca/index.html", redireccion("quien-habita/"))
-escribir("apoyar/index.html", apoyar())
+escribir("ofrendar/index.html", apoyar())
+escribir("apoyar/index.html", redireccion("ofrendar/", "Ir a Ofrendar"))
 escribir("404.html", no_encontrado())
 
 hoy = datetime.date.today().isoformat()
@@ -1014,7 +1015,7 @@ for k in ORDEN:
     urls += [(f"{k}/", hoy)] + [(f"{k}/{G['id']}/", hoy) for G in GENEROS[k]]
 urls += [(f"breves/poesia/{C['id']}/", C["fecha"]) for C in CUADERNOS if not C.get("muestra")]
 urls += [(url_libro(L)[len(BASE):], L["fecha"]) for L in LIBROS if not L.get("muestra")]
-urls += [("quien-habita/", None), ("apoyar/", None), ("enviar/", None), ("terminos/", None), ("derechos-de-autor/", None), ("privacidad/", None)]
+urls += [("quien-habita/", None), ("ofrendar/", None), ("enviar/", None), ("terminos/", None), ("derechos-de-autor/", None), ("privacidad/", None)]
 urls += [(f"escritos/{x['id']}/", x["fecha"]) for x in ESCRITOS if not x.get("muestra")]
 sm = "".join(f"<url><loc>{e(URL + '/' + u)}</loc>{f'<lastmod>{m}</lastmod>' if m else ''}</url>\n" for u, m in urls)
 escribir("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
