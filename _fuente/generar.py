@@ -946,7 +946,7 @@ def apoyar():
                        f'<span class="mono">Llave Bre-B</span>'
                        f'<code class="llave">{e(o["llave"])}</code>'
                        f'<button class="copiar mono" type="button" data-copiar="{e(o["llave"])}">Copiar llave</button>'
-                       f'<p class="breb-nota">Antes de confirmar, tu app te mostrará el nombre de quien recibe con algunas letras ocultas (algo como MaXXXna ZXXXta), para que verifiques que el aporte llega a Ofrenda.</p>'
+                       f'<p class="breb-nota">Antes de confirmar, tu app te mostrará el nombre de quien recibe con algunas letras ocultas (algo como MaXXX.. ZaXXX...), para que verifiques que el aporte llega a Ofrenda.</p>'
                        f'</div></div></div></div></li>')
         elif o.get("url"):
             formas += (f'<li class="way"><div><b>{e(o["plataforma"])}</b><small>{e(o.get("detalle", ""))}</small></div>'
