@@ -778,3 +778,9 @@ html[data-lec-t] .hoja-autor { font-size: calc(15px * var(--lec-t, 1)); }
 :is(.row a h2, .tapa-autor) { text-decoration-thickness: 1px; }
 :is(.bar-center a, footer nav a, .pie-legal a, .back):hover { text-decoration-thickness: 2px; }
 .bar-center a[aria-current="page"] { text-decoration-thickness: 2px; }
+
+/* Géneros: el título va sin línea; el enlace «Ver …» lleva la línea */
+.rows .row.genero > a h2 { text-decoration-line: none; }
+.ver-genero { display: inline-block; margin-top: 14px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+  border-bottom: 1px solid currentColor; padding-bottom: 3px; }
+.row.genero a:hover .ver-genero { color: var(--accent); }

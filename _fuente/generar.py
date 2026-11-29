@@ -519,7 +519,7 @@ def seccion(k):
                   else cantidad(n)) if n else "En preparación"
         sub = f'<p class="q">{e(detalle)}</p>' if detalle else ""
         filas += f"""<li class="row genero"><a href="{BASE}{k}/{G['id']}/">
-      <div><h2>{e(G['nombre'])}</h2>{sub}</div>
+      <div><h2>{e(G['nombre'])}</h2>{sub}<span class="ver-genero mono">Ver {e(G['nombre'].lower())}</span></div>
       <span class="d mono">{estado}</span>
     </a></li>"""
     salto = ""
