@@ -768,3 +768,13 @@ html[data-lec-anim="ninguna"] .pantalla-barra { visibility: hidden; }
 @media (max-width: 620px) { .hoja-autor { top: 12px; right: 16px; font-size: 14px; } }
 html[data-lec-t] .hoja-autor { font-size: calc(15px * var(--lec-t, 1)); }
 @media (max-width: 620px) { html[data-lec-t] .hoja-autor { font-size: calc(14px * var(--lec-t, 1)); } }
+
+/* Todo texto que se puede pulsar lleva una línea debajo */
+:is(.bar-center a, footer nav a, .pie-legal a, .back, .featured h2 a, .pager a span:last-child, .menu li a span:last-child,
+    .row a h2, .tapa-autor) {
+  text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: currentColor; }
+:is(.bar-center a, footer nav a, .pie-legal a, .back) { text-underline-offset: 4px; }
+:is(.featured h2 a, .menu li a span:last-child, .row a h2, .tapa-autor) { text-decoration-thickness: 1.5px; text-underline-offset: .14em; }
+:is(.row a h2, .tapa-autor) { text-decoration-thickness: 1px; }
+:is(.bar-center a, footer nav a, .pie-legal a, .back):hover { text-decoration-thickness: 2px; }
+.bar-center a[aria-current="page"] { text-decoration-thickness: 2px; }
