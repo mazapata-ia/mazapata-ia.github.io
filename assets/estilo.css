@@ -762,3 +762,9 @@ html[data-lec-tema] .pantalla-barra { background: color-mix(in srgb, var(--banda
 html[data-lec-tema] .pantalla-barra i { background: color-mix(in srgb, var(--banda-texto) 75%, transparent); }
 html[data-lec-anim="ninguna"] .pantalla-barra { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .pantalla-barra i { animation-name: none; transform: scaleX(0); } }
+
+/* Cuaderno: autor y año en la esquina superior derecha de cada hoja */
+.hoja-autor { position: absolute; top: 18px; right: 26px; margin: 0; font-family: var(--display); font-size: 15px; line-height: 1.2; color: var(--ink-soft); text-align: right; }
+@media (max-width: 620px) { .hoja-autor { top: 12px; right: 16px; font-size: 14px; } }
+html[data-lec-t] .hoja-autor { font-size: calc(15px * var(--lec-t, 1)); }
+@media (max-width: 620px) { html[data-lec-t] .hoja-autor { font-size: calc(14px * var(--lec-t, 1)); } }

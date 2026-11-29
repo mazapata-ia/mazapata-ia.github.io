@@ -400,6 +400,7 @@ def cuaderno(C):
         corta = renglones <= 9
         extra = f' corta" style="--arriba:{max(0, (13 - renglones) // 2)}' if corta else ""
         hojas += (f'<article class="hoja{extra}" id="poema-{i}" data-n="{i}" aria-label="Página {i} de {n}, de {autor}">'
+                  f'<p class="hoja-autor">{autor} · {C["fecha"][:4]}</p>'
                   f'<div class="hoja-texto">{estrofas}</div><p class="folio mono"><span>{autor}</span> · {i}</p></article>')
     if C.get("sobre"):
         hojas += (f'<article class="hoja sobre" id="poema-{n}" data-n="{n}" aria-label="Sobre {autor}">'
