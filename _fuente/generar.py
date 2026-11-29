@@ -701,9 +701,10 @@ def enviar():
           <input id="prop-lugar" name="Lugar" type="text" autocomplete="address-level2" maxlength="120">
         </div>
         <div class="prop-campo">
-          <label for="prop-bio">Unas líneas sobre ti <span class="prop-opc">(opcional)</span></label>
-          <textarea id="prop-bio" name="Sobre quien escribe" rows="3" maxlength="800" aria-describedby="prop-bio-ayuda"></textarea>
-          <p class="prop-ayuda" id="prop-bio-ayuda">Si tu texto se publica, pueden acompañarlo.</p>
+          <label for="prop-bio">Unas líneas sobre ti <span class="prop-req" aria-hidden="true">*</span></label>
+          <textarea id="prop-bio" name="Sobre quien escribe" rows="3" maxlength="800" required aria-describedby="prop-bio-ayuda prop-bio-err"></textarea>
+          <p class="prop-ayuda" id="prop-bio-ayuda">Puedes dejar tus redes sociales para que la gente te encuentre, tu profesión o tu hobby del día a día: como te caracterices. Si tu texto se publica, estas líneas pueden acompañarlo.</p>
+          <p class="prop-err" id="prop-bio-err" hidden>Escribe unas líneas sobre ti.</p>
         </div>
       </fieldset>
 
@@ -866,7 +867,7 @@ def privacidad():
     sec = [
         ("responsable", "Responsable", f"""<p>La responsable del tratamiento de los datos personales que se recogen en Ofrenda es <strong>Mariana Zapata</strong>, persona natural que crea y administra el sitio, en Colombia. Contacto: {C}.</p>
 <p>Esta política se rige por la {norma("ley1581", "Ley 1581 de 2012")} y sus decretos reglamentarios.</p>"""),
-        ("datos", "Qué datos se recogen", f"""<ul><li><strong>Formulario de propuestas:</strong> nombre o firma, correo electrónico, lugar desde donde escribes (opcional), unas líneas sobre ti (opcional) y el texto o archivo que envías.</li>
+        ("datos", "Qué datos se recogen", f"""<ul><li><strong>Formulario de propuestas:</strong> nombre o firma, correo electrónico, lugar desde donde escribes (opcional), unas líneas sobre ti (que pueden incluir tus redes sociales, tu profesión o lo que te caracterice) y el texto o archivo que envías.</li>
 <li><strong>Correos:</strong> si escribes directamente, tu dirección de correo y lo que cuentes en el mensaje.</li>
 <li><strong>Aportes:</strong> los procesan Ko-fi, PayPal o tu banco. Ofrenda no recibe ni guarda datos de tarjetas o cuentas; puede recibir de esas plataformas el nombre y el mensaje que decidas dejar.</li>
 <li><strong>Preferencias de lectura:</strong> los ajustes del panel de lectura (tamaño de letra, colores, etc.) se guardan solo en tu navegador y no se envían a Ofrenda.</li></ul>
@@ -874,7 +875,7 @@ def privacidad():
 <p>Ofrenda no solicita datos sensibles. Te pedimos no incluirlos en tu propuesta ni en tus datos de contacto.</p>"""),
         ("finalidades", "Para qué se usan", """<ul><li>Leer y evaluar tu propuesta.</li>
 <li>Responderte y mantener contacto sobre ella.</li>
-<li>Si tu texto se publica y lo autorizas: mostrar junto a él tu nombre o firma y, si lo enviaste, el lugar y las líneas sobre ti.</li>
+<li>Si tu texto se publica y lo autorizas: mostrar junto a él tu nombre o firma, las líneas sobre ti y, si lo enviaste, el lugar.</li>
 <li>Atender tus consultas, solicitudes y reclamos.</li></ul>
 <p>Tus datos no se venden, no se alquilan y no se usan para enviarte publicidad.</p>"""),
         ("terceros", "Quién más interviene", """<p>Para funcionar, Ofrenda se apoya en servicios de terceros que pueden tratar tus datos por cuenta de Ofrenda:</p>

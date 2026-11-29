@@ -224,6 +224,7 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
     var correo = document.getElementById("prop-correo");
     chequea("prop-nombre", "prop-nombre-err", !document.getElementById("prop-nombre").value.trim());
     chequea("prop-correo", "prop-correo-err", !correo.value.trim() || !correo.checkValidity());
+    chequea("prop-bio", "prop-bio-err", !document.getElementById("prop-bio").value.trim());
     chequea("prop-titulo", "prop-titulo-err", !document.getElementById("prop-titulo").value.trim());
     chequea("prop-genero", "prop-genero-err", !document.getElementById("prop-genero").value);
     var archivo = document.getElementById("prop-archivo"), a = archivo.files && archivo.files[0];
