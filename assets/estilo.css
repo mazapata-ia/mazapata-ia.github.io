@@ -750,3 +750,15 @@ html[data-lec-enfoque] .legal { grid-template-columns: minmax(0, 1fr); }
 .bar-center a { text-decoration: none; }
 .bar-center a:hover, .bar-center a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
 .bar-center .sep { white-space: pre; }
+
+/* Al azar: cambia solo cada 10 segundos; barra de tiempo y pausa */
+.pantalla-barra { display: block; height: 2px; margin-top: -6px; background: rgba(242, 238, 232, .18); overflow: hidden; }
+.pantalla-barra i { display: block; height: 100%; width: 100%; background: rgba(242, 238, 232, .75); transform-origin: left center; transform: scaleX(0);
+  animation: pantalla-tiempo 10000ms linear forwards; }
+.pantalla.en-pausa .pantalla-barra i { animation-play-state: paused; }
+@keyframes pantalla-tiempo { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.pantalla-pausa:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+html[data-lec-tema] .pantalla-barra { background: color-mix(in srgb, var(--banda-texto) 18%, transparent); }
+html[data-lec-tema] .pantalla-barra i { background: color-mix(in srgb, var(--banda-texto) 75%, transparent); }
+html[data-lec-anim="ninguna"] .pantalla-barra { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .pantalla-barra i { animation-name: none; transform: scaleX(0); } }

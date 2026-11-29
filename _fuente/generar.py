@@ -323,9 +323,10 @@ def pantalla_html():
     datos = json.dumps(pool, ensure_ascii=False).replace("</", "<\\/")
     return (f'<aside class="pantalla" aria-label="Un texto de Ofrenda al azar"><div class="pantalla-marco">'
             f'<p class="pantalla-et mono">Al azar</p>'
-            f'<div class="pantalla-texto" aria-live="polite">{estrofas}</div>'
+            f'<div class="pantalla-texto" aria-live="off">{estrofas}</div>'
+            f'<span class="pantalla-barra" aria-hidden="true"><i></i></span>'
             f'<div class="pantalla-pie"><a class="pantalla-fuente mono" href="{a["url"]}">{e(a["fuente"])}</a>'
-            f'<button class="pantalla-otro mono" type="button">Otro texto</button></div>'
+            f'<button class="pantalla-otro pantalla-pausa mono" type="button" aria-pressed="false" hidden>Pausar</button></div>'
             f'</div></aside><script type="application/json" id="pantalla-datos">{datos}</script>')
 
 def portada():

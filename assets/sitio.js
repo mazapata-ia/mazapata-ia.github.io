@@ -113,15 +113,20 @@ document.addEventListener("click", function (ev) {
   if (navigator.clipboard) { navigator.clipboard.writeText(t).then(listo, function () {}); }
 });
 
-/* Pantalla de la portada: un texto al azar */
+/* Pantalla de la portada: un texto al azar que cambia solo cada 10 segundos.
+   Se detiene con el botón Pausar, al poner el cursor encima, al enfocar sus enlaces
+   o cuando la pestaña no está visible (pauta WCAG 2.2.2). */
 (function () {
   var datos = document.getElementById("pantalla-datos");
   var caja = document.querySelector(".pantalla");
   if (!datos || !caja) return;
   var lista; try { lista = JSON.parse(datos.textContent); } catch (e) { return; }
   if (!lista.length) return;
+  var DURA = 10000;
   var texto = caja.querySelector(".pantalla-texto"), fuente = caja.querySelector(".pantalla-fuente"),
-      boton = caja.querySelector(".pantalla-otro"), actual = 0;
+      boton = caja.querySelector(".pantalla-pausa"), barra = caja.querySelector(".pantalla-barra i"),
+      actual = -1, mazo = [], timer = null, inicio = 0, resta = DURA,
+      pausaUsuario = false, encima = false, foco = false;
   function pintar(i) {
     var a = lista[i];
     texto.innerHTML = "";
@@ -133,18 +138,66 @@ document.addEventListener("click", function (ev) {
     fuente.href = a.url;
     actual = i;
   }
-  function otro() {
-    if (lista.length < 2) return actual;
-    var i; do { i = Math.floor(Math.random() * lista.length); } while (i === actual);
-    return i;
+  /* Recorre todos los textos en orden al azar antes de repetir uno */
+  function siguiente() {
+    if (!mazo.length) {
+      mazo = lista.map(function (_, k) { return k; });
+      for (var k = mazo.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = mazo[k]; mazo[k] = mazo[j]; mazo[j] = t; }
+      if (mazo.length > 1 && mazo[mazo.length - 1] === actual) mazo.unshift(mazo.pop());
+    }
+    return mazo.pop();
   }
-  pintar(otro());
-  if (lista.length < 2) { boton.hidden = true; return; }
+  function sinMovimiento() {
+    return document.documentElement.getAttribute("data-lec-anim") === "ninguna";
+  }
+  function reiniciarBarra() {
+    if (!barra) return;
+    barra.style.animation = "none"; void barra.offsetWidth;
+    barra.style.animation = "";
+    barra.style.animationDuration = DURA + "ms";
+  }
+  function cambiar() {
+    var i = siguiente();
+    if (sinMovimiento()) { pintar(i); }
+    else {
+      texto.classList.add("cambia");
+      setTimeout(function () { pintar(i); texto.classList.remove("cambia"); }, 350);
+    }
+    resta = DURA; reiniciarBarra(); programar();
+  }
+  function detenido() { return pausaUsuario || encima || foco || document.hidden; }
+  function programar() {
+    clearTimeout(timer); timer = null;
+    caja.classList.toggle("en-pausa", detenido());
+    if (detenido()) return;
+    inicio = Date.now();
+    timer = setTimeout(cambiar, resta);
+  }
+  function pausar() {
+    if (timer) { clearTimeout(timer); timer = null; resta = Math.max(0, resta - (Date.now() - inicio)); }
+    caja.classList.add("en-pausa");
+  }
+  function actualizar() { if (detenido()) pausar(); else programar(); }
+
+  pintar(siguiente());
+  if (lista.length < 2) return;
+  boton.hidden = false;
   boton.addEventListener("click", function () {
-    var i = otro();
-    texto.classList.add("cambia");
-    setTimeout(function () { pintar(i); texto.classList.remove("cambia"); }, 350);
+    pausaUsuario = !pausaUsuario;
+    boton.setAttribute("aria-pressed", pausaUsuario ? "true" : "false");
+    boton.textContent = pausaUsuario ? "Reanudar" : "Pausar";
+    boton.setAttribute("aria-label", pausaUsuario ? "Reanudar el cambio automático de textos" : "Pausar el cambio automático de textos");
+    texto.setAttribute("aria-live", pausaUsuario ? "polite" : "off");
+    actualizar();
   });
+  boton.setAttribute("aria-label", "Pausar el cambio automático de textos");
+  caja.addEventListener("mouseenter", function () { encima = true; actualizar(); });
+  caja.addEventListener("mouseleave", function () { encima = false; actualizar(); });
+  caja.addEventListener("focusin", function (ev) { foco = ev.target !== boton; actualizar(); });
+  caja.addEventListener("focusout", function () { foco = false; actualizar(); });
+  document.addEventListener("visibilitychange", actualizar);
+  reiniciarBarra();
+  programar();
 })();
 
 /* Correo armado en el navegador (para que los robots no lo recojan) */
