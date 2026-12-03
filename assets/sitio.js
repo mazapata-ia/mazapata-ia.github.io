@@ -176,7 +176,7 @@ document.addEventListener("click", function (ev) {
     r.addEventListener("change", function () {
       guia.textContent = r.value === "otro"
         ? "Escribe en tu app el monto que quieras ofrendar. Todo suma."
-        : "Copia la llave, pégala en tu app y escribe $" + r.value + ". Gracias por tu ofrenda.";
+        : "Copia la llave, pégala en tu app y escribe $" + r.value + ". Gracias por ofrendar.";
     });
   });
 })();

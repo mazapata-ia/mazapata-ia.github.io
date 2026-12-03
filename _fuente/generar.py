@@ -414,7 +414,7 @@ def cuaderno(C):
     hojas += (f'<article class="hoja sobre hoja-final" id="poema-{n}" data-n="{n}" aria-label="Final del cuaderno">'
               f'<div class="hoja-texto"><p class="sobre-et mono">Fin del cuaderno</p>'
               f'<p class="sobre-nombre">Si este cuaderno te acompañó</p>'
-              f'<p>Ofrenda es gratis y sin anuncios. Puedes sostenerla con una ofrenda, o compartir estos poemas con alguien.</p>'
+              f'<p>Ofrenda es gratis y sin anuncios. Puedes sostenerla ofrendando, o compartir estos poemas con alguien.</p>'
               f'<p class="final-acciones"><a class="btn-principal mono" href="{BASE}ofrendar/">Ofrendar</a>'
               f'<button class="final-compartir mono" type="button" data-url="{URL}{url_cuaderno(C)}" data-titulo="Cuaderno de {autor} · Ofrenda">Compartir el cuaderno</button></p>'
               f'<p class="final-estado" role="status" aria-live="polite"></p>'
