@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=DM+Mono:wght@400;500&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/estilo.css?v=202612022003">
+<link rel="stylesheet" href="/assets/estilo.css?v=202612022008">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 </head>
@@ -75,7 +75,7 @@
   <section class="cuaderno libro" id="muestra" aria-label="Páginas de muestra de Los relojes quietos">
     <nav class="pasar" aria-label="Pasar página">
       <button class="ant mono" type="button" aria-label="Página anterior">← Anterior</button>
-      <span class="cuenta mono" aria-live="polite">1 / 4</span>
+      <span class="cuenta mono"><label class="lec-sr" for="ir-pagina">Ir a la página</label><input id="ir-pagina" class="ir-pagina" type="number" min="1" max="4" value="1" inputmode="numeric" aria-describedby="total-paginas"><span id="total-paginas">/ 4</span></span><span class="lec-sr" id="pagina-estado" aria-live="polite"></span>
       <button class="sig mono" type="button" aria-label="Página siguiente">Siguiente →</button>
     </nav>
     <div class="hojas"><article class="hoja" id="poema-1" data-n="1" aria-label="Página 1 de la muestra"><div class="hoja-texto"><p>En la casa de mi abuelo había once relojes y ninguno daba la hora. Él decía que no estaban dañados, que estaban descansando, y que un reloj que descansa también dice algo.</p><p>Yo tenía nueve años y le creí. Pasaba las tardes de vacaciones caminando de uno en uno, con la oreja pegada al vidrio, esperando oír lo que decían cuando nadie los obligaba a avanzar.</p></div><p class="folio mono"><span>Los relojes quietos</span> · 1</p></article><article class="hoja" id="poema-2" data-n="2" aria-label="Página 2 de la muestra"><div class="hoja-texto"><p>El de la sala marcaba las cuatro y diez. El del pasillo, las once menos cuarto. El de la cocina, que era de pared y tenía un gallo pintado, se había quedado en las seis en punto, y mi abuela, cuando vivía, decía que era la hora exacta en que el café sabía mejor.</p><p>Nadie en la familia se atrevía a darles cuerda. No era una prohibición; era algo más parecido al respeto que se le tiene a una persona dormida.</p></div><p class="folio mono"><span>Los relojes quietos</span> · 2</p></article><article class="hoja" id="poema-3" data-n="3" aria-label="Página 3 de la muestra"><div class="hoja-texto"><p>El verano en que mi abuelo enfermó, mi madre llegó con un reloj nuevo, de pilas, y lo colgó junto a la puerta.</p><p>—Para que sepamos a qué hora tomarte la medicina —le dijo.</p><p>Él lo miró un rato largo, como se mira a un forastero que entra sin tocar. Esa noche, cuando todos dormían, lo oí levantarse. A la mañana siguiente, el reloj nuevo marcaba las cuatro y diez.</p></div><p class="folio mono"><span>Los relojes quietos</span> · 3</p></article><article class="hoja seguir" id="poema-4" data-n="4" aria-label="Para seguir leyendo"><div class="hoja-texto"><p class="sobre-et mono">Fin de la muestra</p><p class="seguir-titulo">Para seguir leyendo</p><p><em>Los relojes quietos</em>, de Inés Cárdenas, está completo en Amazon.</p><p class="seguir-precio">USD 4,99</p><span class="btn-compra mono inactivo" aria-disabled="true" title="En la muestra este botón no lleva a ninguna tienda">Comprar en Amazon</span><p class="seguir-nota mono">Muestra: este botón no lleva a ninguna tienda.</p></div></article></div>
@@ -108,7 +108,7 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/sitio.js?v=202612022003" defer></script>
-<script src="/assets/lectura.js?v=202612022003" defer></script>
+<script src="/assets/sitio.js?v=202612022008" defer></script>
+<script src="/assets/lectura.js?v=202612022008" defer></script>
 </body>
 </html>

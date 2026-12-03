@@ -821,3 +821,13 @@ html:is([data-lec-t], [data-lec-inter]) :is(.ofrendar-sub, .monto-guia, .kofi-me
 .ofrendar-sub { margin-top: 12px; }
 /* Etiquetas de los recuadros de Ofrendar con contraste suficiente (WCAG AA) */
 .breb .breb-et { color: rgba(242, 238, 232, .78); }
+
+/* Cuaderno: Anterior / Siguiente en color y campo para ir a una página */
+.pasar button { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.pasar button:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.pasar button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.cuenta { display: inline-flex; align-items: center; gap: 8px; }
+.ir-pagina { width: 3.6em; padding: 6px 4px; text-align: center; font: inherit; font-size: 14px; letter-spacing: .04em; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--ink); border-radius: 6px; -moz-appearance: textfield; }
+.ir-pagina::-webkit-outer-spin-button, .ir-pagina::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ir-pagina:focus { outline: 2px solid var(--accent); outline-offset: 2px; }

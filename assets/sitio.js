@@ -195,6 +195,7 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
   var hojas = [].slice.call(c.querySelectorAll(".hoja"));
   if (!hojas.length) return;
   var ant = c.querySelector(".ant"), sig = c.querySelector(".sig"), cuenta = c.querySelector(".cuenta");
+  var campo = c.querySelector(".ir-pagina"), estado = c.querySelector("#pagina-estado");
   var i = 0;
   function desdeHash() {
     var m = /^#poema-(\d+)$/.exec(location.hash);
@@ -207,7 +208,8 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
     c.classList.toggle("atras", !!atras);
     void hojas[i].offsetWidth;
     hojas[i].classList.add("actual");
-    cuenta.textContent = (i + 1) + " / " + hojas.length;
+    if (campo) campo.value = i + 1; else cuenta.textContent = (i + 1) + " / " + hojas.length;
+    if (estado) estado.textContent = "Página " + (i + 1) + " de " + hojas.length;
     ant.disabled = i === 0;
     sig.disabled = i === hojas.length - 1;
     if (!sinHash) { try { history.replaceState(null, "", "#poema-" + (i + 1)); } catch (e) {} }
@@ -224,6 +226,16 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
   if (conHash) setTimeout(function () { c.scrollIntoView({ block: "start" }); }, 0);
   ant.addEventListener("click", function () { ir(i - 1, true, true); });
   sig.addEventListener("click", function () { ir(i + 1, false, true); });
+  if (campo) {
+    var irA = function () {
+      var n = parseInt(campo.value, 10);
+      if (isNaN(n)) { campo.value = i + 1; return; }
+      n = Math.min(Math.max(n, 1), hojas.length) - 1;
+      if (n !== i) ir(n, n < i, true); else campo.value = i + 1;
+    };
+    campo.addEventListener("change", irA);
+    campo.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); irA(); campo.blur(); } });
+  }
   document.addEventListener("keydown", function (ev) {
     if (ev.target.closest && ev.target.closest("input, textarea")) return;
     if (ev.key === "ArrowRight") ir(i + 1, false, true);

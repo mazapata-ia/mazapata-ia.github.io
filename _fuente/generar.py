@@ -430,7 +430,7 @@ def cuaderno(C):
   <section class="cuaderno" aria-label="Cuaderno de {autor}">
     <nav class="pasar" aria-label="Pasar página">
       <button class="ant mono" type="button" aria-label="Página anterior">← Anterior</button>
-      <span class="cuenta mono" aria-live="polite">1 / {n}</span>
+      <span class="cuenta mono"><label class="lec-sr" for="ir-pagina">Ir a la página</label><input id="ir-pagina" class="ir-pagina" type="number" min="1" max="{n}" value="1" inputmode="numeric" aria-describedby="total-paginas"><span id="total-paginas">/ {n}</span></span><span class="lec-sr" id="pagina-estado" aria-live="polite"></span>
       <button class="sig mono" type="button" aria-label="Página siguiente">Siguiente →</button>
     </nav>
     <div class="hojas">{hojas}</div>
@@ -474,7 +474,7 @@ def libro(L):
   <section class="cuaderno libro" id="muestra" aria-label="Páginas de muestra de {e(L['titulo'])}">
     <nav class="pasar" aria-label="Pasar página">
       <button class="ant mono" type="button" aria-label="Página anterior">← Anterior</button>
-      <span class="cuenta mono" aria-live="polite">1 / {n}</span>
+      <span class="cuenta mono"><label class="lec-sr" for="ir-pagina">Ir a la página</label><input id="ir-pagina" class="ir-pagina" type="number" min="1" max="{n}" value="1" inputmode="numeric" aria-describedby="total-paginas"><span id="total-paginas">/ {n}</span></span><span class="lec-sr" id="pagina-estado" aria-live="polite"></span>
       <button class="sig mono" type="button" aria-label="Página siguiente">Siguiente →</button>
     </nav>
     <div class="hojas">{hojas}</div>
@@ -977,7 +977,7 @@ def apoyar():
                        f'<fieldset class="montos"><legend class="mono">Monto sugerido</legend>'
                        + "".join(f'<label class="monto"><input type="radio" name="monto" value="{m}"><span>${m}</span></label>' for m in ("5.000", "10.000", "20.000"))
                        + f'<label class="monto"><input type="radio" name="monto" value="otro"><span>Otro monto</span></label></fieldset>'
-                       f'<p class="monto-guia" aria-live="polite">Elige un monto o escribe el que quieras en tu app.</p>'
+                       f'<p class="monto-guia" aria-live="polite">Elige un monto o escribe el que quieras en tu app. Gracias por ofrendar.</p>'
                        f'<p class="breb-nota">Antes de confirmar, tu app te mostrará el nombre de quien recibe con algunas letras ocultas (algo como MaXXX.. ZaXXX...), para que verifiques que tu ofrenda llega a Ofrenda.</p>'
                        f'</div></div></div></div></li>')
         elif o.get("url"):
