@@ -113,20 +113,16 @@ document.addEventListener("click", function (ev) {
   if (navigator.clipboard) { navigator.clipboard.writeText(t).then(listo, function () {}); }
 });
 
-/* Pantalla de la portada: un texto al azar que cambia solo cada 10 segundos.
-   Se detiene con el botón Pausar, al poner el cursor encima, al enfocar sus enlaces
-   o cuando la pestaña no está visible (pauta WCAG 2.2.2). */
+/* Pantalla de la portada: un texto al azar. Se queda quieta; cambia solo cuando
+   el lector pulsa «Otro poema» (recorre todos antes de repetir). */
 (function () {
   var datos = document.getElementById("pantalla-datos");
   var caja = document.querySelector(".pantalla");
   if (!datos || !caja) return;
   var lista; try { lista = JSON.parse(datos.textContent); } catch (e) { return; }
   if (!lista.length) return;
-  var DURA = 10000;
   var texto = caja.querySelector(".pantalla-texto"), fuente = caja.querySelector(".pantalla-fuente"),
-      boton = caja.querySelector(".pantalla-pausa"), barra = caja.querySelector(".pantalla-barra i"),
-      actual = -1, mazo = [], timer = null, inicio = 0, resta = DURA,
-      pausaUsuario = false, encima = false, foco = false;
+      boton = caja.querySelector(".pantalla-otro"), actual = -1, mazo = [];
   function pintar(i) {
     var a = lista[i];
     texto.innerHTML = "";
@@ -138,7 +134,6 @@ document.addEventListener("click", function (ev) {
     fuente.href = a.url;
     actual = i;
   }
-  /* Recorre todos los textos en orden al azar antes de repetir uno */
   function siguiente() {
     if (!mazo.length) {
       mazo = lista.map(function (_, k) { return k; });
@@ -147,57 +142,43 @@ document.addEventListener("click", function (ev) {
     }
     return mazo.pop();
   }
-  function sinMovimiento() {
-    return document.documentElement.getAttribute("data-lec-anim") === "ninguna";
-  }
-  function reiniciarBarra() {
-    if (!barra) return;
-    barra.style.animation = "none"; void barra.offsetWidth;
-    barra.style.animation = "";
-    barra.style.animationDuration = DURA + "ms";
-  }
-  function cambiar() {
-    var i = siguiente();
-    if (sinMovimiento()) { pintar(i); }
-    else {
-      texto.classList.add("cambia");
-      setTimeout(function () { pintar(i); texto.classList.remove("cambia"); }, 350);
-    }
-    resta = DURA; reiniciarBarra(); programar();
-  }
-  function detenido() { return pausaUsuario || encima || foco || document.hidden; }
-  function programar() {
-    clearTimeout(timer); timer = null;
-    caja.classList.toggle("en-pausa", detenido());
-    if (detenido()) return;
-    inicio = Date.now();
-    timer = setTimeout(cambiar, resta);
-  }
-  function pausar() {
-    if (timer) { clearTimeout(timer); timer = null; resta = Math.max(0, resta - (Date.now() - inicio)); }
-    caja.classList.add("en-pausa");
-  }
-  function actualizar() { if (detenido()) pausar(); else programar(); }
-
   pintar(siguiente());
-  if (lista.length < 2) return;
+  if (lista.length < 2 || !boton) return;
   boton.hidden = false;
   boton.addEventListener("click", function () {
-    pausaUsuario = !pausaUsuario;
-    boton.setAttribute("aria-pressed", pausaUsuario ? "true" : "false");
-    boton.textContent = pausaUsuario ? "Reanudar" : "Pausar";
-    boton.setAttribute("aria-label", pausaUsuario ? "Reanudar el cambio automático de textos" : "Pausar el cambio automático de textos");
-    texto.setAttribute("aria-live", pausaUsuario ? "polite" : "off");
-    actualizar();
+    var i = siguiente();
+    texto.setAttribute("aria-live", "polite");
+    if (document.documentElement.getAttribute("data-lec-anim") === "ninguna") { pintar(i); return; }
+    texto.classList.add("cambia");
+    setTimeout(function () { pintar(i); texto.classList.remove("cambia"); }, 350);
   });
-  boton.setAttribute("aria-label", "Pausar el cambio automático de textos");
-  caja.addEventListener("mouseenter", function () { encima = true; actualizar(); });
-  caja.addEventListener("mouseleave", function () { encima = false; actualizar(); });
-  caja.addEventListener("focusin", function (ev) { foco = ev.target !== boton; actualizar(); });
-  caja.addEventListener("focusout", function () { foco = false; actualizar(); });
-  document.addEventListener("visibilitychange", actualizar);
-  reiniciarBarra();
-  programar();
+})();
+
+/* Hoja final del cuaderno: compartir (menú del teléfono o copiar el enlace) */
+(function () {
+  document.querySelectorAll(".final-compartir").forEach(function (b) {
+    var estado = b.closest(".hoja-texto").querySelector(".final-estado");
+    b.addEventListener("click", function () {
+      var url = b.dataset.url, titulo = b.dataset.titulo;
+      if (navigator.share) { navigator.share({ title: titulo, url: url }).catch(function () {}); return; }
+      var hecho = function () { estado.textContent = "Enlace copiado. Pégalo donde quieras compartirlo."; };
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(hecho, function () { estado.textContent = url; });
+      else estado.textContent = url;
+    });
+  });
+})();
+
+/* Ofrendar: montos sugeridos para Bre-B */
+(function () {
+  var guia = document.querySelector(".monto-guia");
+  if (!guia) return;
+  document.querySelectorAll('.montos input[name="monto"]').forEach(function (r) {
+    r.addEventListener("change", function () {
+      guia.textContent = r.value === "otro"
+        ? "Escribe en tu app el monto que quieras ofrendar. Todo suma."
+        : "Copia la llave, pégala en tu app y escribe $" + r.value + ". Gracias por tu ofrenda.";
+    });
+  });
 })();
 
 /* Correo armado en el navegador (para que los robots no lo recojan) */

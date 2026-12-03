@@ -24,10 +24,10 @@ ANIO = datetime.date.today().year
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
          "septiembre", "octubre", "noviembre", "diciembre"]
 SECCIONES = {
-    "breves": {"num": "I", "nombre": "Textos breves", "corto": "Breves", "titular": "Lo breve", "resumen": "Fragmentos, apuntes y piezas cortas que nacen de una lectura, una conversación o una imagen.", "desc": "Escritura de texto corto", "imagen": "grabado-breves"},
-    "largos": {"num": "II", "nombre": "Textos largos", "corto": "Largos", "desc": "Escritura de texto largo", "imagen": "grabado-largos", "titular": "Lo extenso", "resumen": "Ensayos y crónicas que piden más tiempo, más páginas y una lectura sin prisa."},
-    "lecturas": {"num": "III", "nombre": "Lecturas que me atraviesan", "corto": "Lecturas",
-                 "desc": "Reflexiones sobre libros y artículos leídos", "imagen": "grabado-lecturas", "titular": "Lo que se lee", "resumen": "Reflexiones sobre libros y artículos leídos, y sobre lo que dejan después de cerrarlos."},
+    "breves": {"num": "I", "nombre": "Lo breve", "corto": "Lo breve", "titular": "Lo breve", "resumen": "Fragmentos, apuntes y piezas cortas que nacen de una lectura, una conversación o una imagen.", "desc": "Escritura de texto corto", "imagen": "grabado-breves"},
+    "largos": {"num": "II", "nombre": "Lo extenso", "corto": "Lo extenso", "desc": "Escritura de texto largo", "imagen": "grabado-largos", "titular": "Lo extenso", "resumen": "Ensayos y crónicas que piden más tiempo, más páginas y una lectura sin prisa."},
+    "lecturas": {"num": "III", "nombre": "Lo que se lee", "corto": "Lo que se lee",
+                 "desc": "Lecturas que me atraviesan", "imagen": "grabado-lecturas", "titular": "Lo que se lee", "resumen": "Reflexiones sobre libros y artículos leídos, y sobre lo que dejan después de cerrarlos."},
 }
 # Géneros de cada sección: al entrar a una sección se elige el género antes de llegar a los textos.
 GENEROS = {
@@ -133,6 +133,9 @@ ESCRITOS = DATOS["escritos"]
 CUADERNOS = DATOS.get("cuadernos", [])
 PROPIO = next((C for C in CUADERNOS if C["autor"] == SITIO["autora"]), CUADERNOS[0] if CUADERNOS else None)
 POEMAS = [t for C in CUADERNOS for t in C["poemas"]]
+# Lo que se muestra al público: sin muestras inventadas
+CUADERNOS_PUB = [C for C in CUADERNOS if not C.get("muestra")]
+POEMAS_PUB = [t for C in CUADERNOS_PUB for t in C["poemas"]]
 
 
 LIBROS = DATOS.get("libros", [])
@@ -247,9 +250,9 @@ def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head=
     </div>
     <ol>
       <li><a href="{BASE}"><span class="mono">—</span><span>Portada</span></a></li>
-      <li><a href="{BASE}breves/"><span class="mono">I</span><span>Textos breves</span></a></li>
-      <li><a href="{BASE}largos/"><span class="mono">II</span><span>Textos largos</span></a></li>
-      <li><a href="{BASE}lecturas/"><span class="mono">III</span><span>Lecturas que me atraviesan</span></a></li>
+      <li><a href="{BASE}breves/"><span class="mono">I</span><span>Lo breve</span></a></li>
+      <li><a href="{BASE}largos/"><span class="mono">II</span><span>Lo extenso</span></a></li>
+      <li><a href="{BASE}lecturas/"><span class="mono">III</span><span>Lo que se lee</span></a></li>
       <li><a href="{BASE}quien-habita/"><span class="mono">IV</span><span>Quién habita</span></a></li>
       <li><a href="{BASE}ofrendar/"><span class="mono">V</span><span>Ofrendar</span></a></li>
       <li><a href="{BASE}enviar/"><span class="mono">VI</span><span>Envía tu propuesta</span></a></li>
@@ -265,7 +268,7 @@ def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head=
   <div class="wrap">
     <span class="mono">{e(SITIO['nombre'])} · {e(SITIO['autora'])} y voces invitadas</span>
     <nav class="mono" aria-label="Pie">
-      <a href="{BASE}breves/">Breves</a><a href="{BASE}largos/">Largos</a><a href="{BASE}lecturas/">Lecturas</a><a href="{BASE}quien-habita/">Quién habita</a><a href="{BASE}ofrendar/">Ofrendar</a><a href="{BASE}enviar/">Envía tu propuesta</a>
+      <a href="{BASE}breves/">Lo breve</a><a href="{BASE}largos/">Lo extenso</a><a href="{BASE}lecturas/">Lo que se lee</a><a href="{BASE}quien-habita/">Quién habita</a><a href="{BASE}ofrendar/">Ofrendar</a><a href="{BASE}enviar/">Envía tu propuesta</a>
     </nav>
   </div>
   <div class="wrap pie-legal">
@@ -301,7 +304,7 @@ def entrada_indice(x):
 def pantalla_html():
     """Pantalla de la portada: muestra al azar uno de los textos publicados."""
     pool = []
-    for C in CUADERNOS:
+    for C in CUADERNOS_PUB:
         n = len(C["poemas"])
         nombre = C["autor"] + (" (muestra)" if C.get("muestra") else "")
         for i, t in enumerate(C["poemas"], 1):
@@ -324,9 +327,8 @@ def pantalla_html():
     return (f'<aside class="pantalla" aria-label="Un texto de Ofrenda al azar"><div class="pantalla-marco">'
             f'<p class="pantalla-et mono">Al azar</p>'
             f'<div class="pantalla-texto" aria-live="off">{estrofas}</div>'
-            f'<span class="pantalla-barra" aria-hidden="true"><i></i></span>'
             f'<div class="pantalla-pie"><a class="pantalla-fuente mono" href="{a["url"]}">{e(a["fuente"])}</a>'
-            f'<button class="pantalla-otro pantalla-pausa mono" type="button" aria-pressed="false" hidden>Pausar</button></div>'
+            f'<button class="pantalla-otro mono" type="button" hidden>Otro poema</button></div>'
             f'</div></aside><script type="application/json" id="pantalla-datos">{datos}</script>')
 
 def portada():
@@ -338,11 +340,12 @@ def portada():
         reales = [x for x in por_seccion(k) if not x.get("muestra")]
         u = f"{BASE}{k}/"
         titular = S["titular"]
-        if k == "breves" and POEMAS:
+        if k == "breves" and POEMAS_PUB:
             tab = "Nuevo"
-            ultima = max(C["fecha"] for C in CUADERNOS)
-            detalle = f"{mes_anio(ultima)} · " + ("1 cuaderno" if len(CUADERNOS) == 1 else f"{len(CUADERNOS)} cuadernos")
-            leer = "Entrar"
+            ultima = max(C["fecha"] for C in CUADERNOS_PUB)
+            detalle = f"{mes_anio(ultima)} · " + ("1 cuaderno" if len(CUADERNOS_PUB) == 1 else f"{len(CUADERNOS_PUB)} cuadernos")
+            leer = "Abrir el cuaderno"
+            u = url_cuaderno(PROPIO) if len(CUADERNOS_PUB) == 1 and PROPIO else u
         elif reales:
             dest = max(reales, key=lambda x: (fecha(x["fecha"]), x.get("numero", 0)))
             tab = "Nuevo"
@@ -372,6 +375,7 @@ def portada():
     <div>
       <h1 class="masthead"><span>{e(SITIO['nombre'])}</span></h1>
       <p class="lede">Un espacio para pensar, sentir y escribir. La escritura como el resultado de una exploración intelectual.</p>
+      <p class="hero-accion"><a class="btn-principal mono" href="{url_cuaderno(PROPIO) if PROPIO else BASE + 'breves/'}">Empieza a leer</a></p>
       <nav class="pills" aria-label="Ir a una sección">{pills}</nav>
     </div>
 {pantalla_html()}
@@ -387,7 +391,7 @@ def portada():
 def cuaderno(C):
     S = SECCIONES["breves"]
     poemas = C["poemas"]
-    n = len(poemas) + (1 if C.get("sobre") else 0)
+    n = len(poemas) + (1 if C.get("sobre") else 0) + 1  # + hoja final
     autor = e(C["autor"])
     tag = MUESTRA_TAG if C.get("muestra") else ""
     hojas = ""
@@ -403,9 +407,19 @@ def cuaderno(C):
                   f'<p class="hoja-autor">{autor} · {C["fecha"][:4]}</p>'
                   f'<div class="hoja-texto">{estrofas}</div><p class="folio mono">{i}</p></article>')
     if C.get("sobre"):
-        hojas += (f'<article class="hoja sobre" id="poema-{n}" data-n="{n}" aria-label="Sobre {autor}">'
+        ns = len(poemas) + 1
+        hojas += (f'<article class="hoja sobre" id="poema-{ns}" data-n="{ns}" aria-label="Sobre {autor}">'
                   f'<div class="hoja-texto"><p class="sobre-et mono">Sobre quien escribe</p><p class="sobre-nombre">{autor}</p>'
-                  f'<p>{e(C["sobre"])}</p></div><p class="folio mono">{n}</p></article>')
+                  f'<p>{e(C["sobre"])}</p></div><p class="folio mono">{ns}</p></article>')
+    hojas += (f'<article class="hoja sobre hoja-final" id="poema-{n}" data-n="{n}" aria-label="Final del cuaderno">'
+              f'<div class="hoja-texto"><p class="sobre-et mono">Fin del cuaderno</p>'
+              f'<p class="sobre-nombre">Si este cuaderno te acompañó</p>'
+              f'<p>Ofrenda es gratis y sin anuncios. Puedes sostenerla con una ofrenda, o compartir estos poemas con alguien.</p>'
+              f'<p class="final-acciones"><a class="btn-principal mono" href="{BASE}ofrendar/">Ofrendar</a>'
+              f'<button class="final-compartir mono" type="button" data-url="{URL}{url_cuaderno(C)}" data-titulo="Cuaderno de {autor} · Ofrenda">Compartir el cuaderno</button></p>'
+              f'<p class="final-estado" role="status" aria-live="polite"></p>'
+              f'<p class="final-mas"><a href="#poema-1">Volver al primer poema</a> · <a href="{BASE}enviar/">¿Escribes? Envía tu propuesta</a></p>'
+              f'</div><p class="folio mono">{n}</p></article>')
     cuerpo = f"""<div class="wrap">
   <a class="back mono" href="{BASE}breves/poesia/">← Poesía · cuadernos</a>
   <header class="sec-head">
@@ -478,7 +492,7 @@ def estanteria():
     """Poesía: los cuadernos, uno por autor."""
     S = SECCIONES["breves"]
     tapas = ""
-    for C in CUADERNOS:
+    for C in CUADERNOS_PUB:
         tag = MUESTRA_TAG if C.get("muestra") else ""
         tapas += (f'<li><a class="tapa" href="{url_cuaderno(C)}">'
                   f'<span class="tapa-et mono">Cuaderno de</span>'
@@ -497,7 +511,21 @@ def estanteria():
   <p class="estante-nota">Cada cuaderno reúne los poemas de una persona, en el orden en que quiso compartirlos. No responde a un tema: es su voz.</p>
   <ul class="estante">{tapas}</ul>
 </div>"""
-    return pagina("breves/poesia/", "Poesía · Textos breves", "Cuadernos de poesía en Ofrenda, uno por cada voz.", cuerpo)
+    return pagina("breves/poesia/", "Poesía · Lo breve", "Cuadernos de poesía en Ofrenda, uno por cada voz.", cuerpo)
+
+
+def reales_genero(k, G):
+    """Textos publicados (sin muestras) de un género."""
+    if G.get("cuaderno"):
+        return len(POEMAS_PUB)
+    return (len([x for x in por_seccion(k) if genero_de(x) is G and not x.get("muestra")])
+            + len([L for L in LIBROS if L["seccion"] == k and L["genero"] == G["id"] and not L.get("muestra")]))
+
+
+def vacio_html():
+    return (f'<div class="seccion-vacia"><p class="big">Los primeros textos de esta sección están en camino.</p>'
+            f'<p class="seccion-vacia-acciones"><a class="btn-principal mono" href="{url_cuaderno(PROPIO) if PROPIO else BASE}">Empieza a leer</a>'
+            f'<a class="readlink mono" href="{BASE}enviar/">¿Escribes? Envía tu propuesta</a></p></div>')
 
 
 def cantidad(n):
@@ -509,14 +537,11 @@ def seccion(k):
     S = SECCIONES[k]
     filas = ""
     for G in GENEROS[k]:
-        if G.get("cuaderno"):
-            n, detalle = len(POEMAS), "Cuadernos de quienes escriben"
-        else:
-            n = (len([x for x in por_seccion(k) if genero_de(x) is G and not x.get("muestra")])
-                 + len([L for L in LIBROS if L["seccion"] == k and L["genero"] == G["id"]]))
-            detalle = ""
-        estado = (("1 cuaderno" if len(CUADERNOS) == 1 else f"{len(CUADERNOS)} cuadernos") if G.get("cuaderno")
-                  else cantidad(n)) if n else "En preparación"
+        n = reales_genero(k, G)
+        if not n:
+            continue  # un género sin textos publicados no se muestra
+        detalle = "Cuadernos de quienes escriben" if G.get("cuaderno") else ""
+        estado = ("1 cuaderno" if len(CUADERNOS_PUB) == 1 else f"{len(CUADERNOS_PUB)} cuadernos") if G.get("cuaderno") else cantidad(n)
         sub = f'<p class="q">{e(detalle)}</p>' if detalle else ""
         filas += f"""<li class="row genero"><a href="{BASE}{k}/{G['id']}/">
       <div><h2>Ver {e(G['nombre'])}</h2>{sub}</div>
@@ -531,9 +556,9 @@ def seccion(k):
   <header class="sec-head">
     <span class="roman">{S['num']}</span>
     <h1>{e(S['nombre'])}</h1>
-    <p class="mono">{e(S['desc'])} · Elige un género</p>
+    <p class="mono">{e(S['desc'])}{" · Elige un género" if filas else ""}</p>
   </header>
-  <ol class="rows generos">{filas}</ol>
+  {f'<ol class="rows generos">{filas}</ol>' if filas else vacio_html()}
 </div>"""
     return pagina(f"{k}/", S["nombre"], f"{S['nombre']} en Ofrenda: {S['desc'].lower()}.", cuerpo)
 
@@ -543,7 +568,7 @@ def genero(k, G):
         return estanteria()
     S = SECCIONES[k]
     lista = [x for x in reversed(por_seccion(k)) if genero_de(x) is G]
-    libros = [L for L in LIBROS if L["seccion"] == k and L["genero"] == G["id"]]
+    libros = [L for L in LIBROS if L["seccion"] == k and L["genero"] == G["id"] and not L.get("muestra")]
     reales = len([x for x in lista if not x.get("muestra")]) + len([L for L in libros if not L.get("muestra")])
     filas = ""
     for L in libros:
@@ -560,7 +585,7 @@ def genero(k, G):
       <span class="d mono">{fecha_larga(x['fecha'])}</span>
     </a></li>"""
     if not filas:
-        filas = '<li><p class="empty">El primer texto de este género está en preparación.</p></li>'
+        filas = '<li><p class="empty">Los primeros textos de este género están en camino.</p></li>'
     cuerpo = f"""<div class="wrap">
   <a class="back mono" href="{BASE}{k}/">← {e(S['nombre'])}</a>
   <header class="sec-head">
@@ -938,6 +963,7 @@ def apoyar():
                        f'<p class="breb-et mono">Un gesto desde cualquier lugar</p>'
                        f'<div class="kofi-panel"><iframe id="kofiframe" src="{src}" '
                        f'title="Ofrendar en Ko-fi" loading="lazy" height="550"></iframe></div>'
+                       f'<p class="kofi-mensual"><b>¿Ofrenda cada mes?</b> En Ko-fi marca la opción mensual: una ofrenda pequeña y constante sostiene más que una grande y única.</p>'
                        f'</div></div></li>')
         elif tipo == "breb" and o.get("llave"):
             qr = (f'<div class="breb-qr"><img src="{BASE}{e(o["qr"])}" width="600" height="600" '
@@ -948,6 +974,10 @@ def apoyar():
                        f'<span class="mono">Llave Bre-B</span>'
                        f'<code class="llave">{e(o["llave"])}</code>'
                        f'<button class="copiar mono" type="button" data-copiar="{e(o["llave"])}">Copiar llave</button>'
+                       f'<fieldset class="montos"><legend class="mono">Monto sugerido</legend>'
+                       + "".join(f'<label class="monto"><input type="radio" name="monto" value="{m}"><span>${m}</span></label>' for m in ("5.000", "10.000", "20.000"))
+                       + f'<label class="monto"><input type="radio" name="monto" value="otro"><span>Otro monto</span></label></fieldset>'
+                       f'<p class="monto-guia" aria-live="polite">Elige un monto o escribe el que quieras en tu app.</p>'
                        f'<p class="breb-nota">Antes de confirmar, tu app te mostrará el nombre de quien recibe con algunas letras ocultas (algo como MaXXX.. ZaXXX...), para que verifiques que tu ofrenda llega a Ofrenda.</p>'
                        f'</div></div></div></div></li>')
         elif o.get("url"):
@@ -957,8 +987,9 @@ def apoyar():
   <div>
     <p class="mono">V — Ofrendar</p>
     <h1>Ofrendar</h1>
-    <p class="big">{e(A.get("texto", ""))}</p>
+    <p class="ofrendar-sub">Sostén este espacio con lo que quieras dar, una vez o cada mes.</p>
     <ul class="ways">{formas}</ul>
+    <div class="ofrendar-porque"><p class="mono">Por qué ofrendar</p><p>{e(A.get("texto", ""))}</p></div>
     <p class="note">Las ofrendas se procesan en la plataforma elegida; este sitio no guarda datos de pago. Gracias por leer.</p>
   </div>
   <aside><picture class="logo-oficial"><source srcset="{BASE}assets/grabado-portada.webp" type="image/webp"><img src="{BASE}assets/grabado-portada.jpg" width="900" height="1200" loading="lazy" alt="Grabado de Ofrenda: una misma persona sentada, en tamaño grande y pequeño, con una cinta verde."></picture></aside>
@@ -1012,7 +1043,7 @@ escribir("404.html", no_encontrado())
 hoy = datetime.date.today().isoformat()
 urls = [("", hoy)]
 for k in ORDEN:
-    urls += [(f"{k}/", hoy)] + [(f"{k}/{G['id']}/", hoy) for G in GENEROS[k]]
+    urls += [(f"{k}/", hoy)] + [(f"{k}/{G['id']}/", hoy) for G in GENEROS[k] if reales_genero(k, G)]
 urls += [(f"breves/poesia/{C['id']}/", C["fecha"]) for C in CUADERNOS if not C.get("muestra")]
 urls += [(url_libro(L)[len(BASE):], L["fecha"]) for L in LIBROS if not L.get("muestra")]
 urls += [("quien-habita/", None), ("ofrendar/", None), ("enviar/", None), ("terminos/", None), ("derechos-de-autor/", None), ("privacidad/", None)]
