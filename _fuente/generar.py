@@ -495,9 +495,9 @@ def estanteria():
     for C in CUADERNOS_PUB:
         tag = MUESTRA_TAG if C.get("muestra") else ""
         tapas += (f'<li><a class="tapa" href="{url_cuaderno(C)}">'
-                  f'<span class="tapa-et mono">Cuaderno de</span>'
-                  f'<span class="tapa-autor">{e(C["autor"])}</span>{tag}'
-                  f'<span class="tapa-pie mono">{poemas_de(len(C["poemas"]))} · {mes_anio(C["fecha"])}</span></a></li>')
+                  f'<span class="tapa-autor">Cuaderno de Poesía</span>{tag}'
+                  f'<span class="tapa-pie mono"><strong class="tapa-firma">{e(C["autor"])}</strong>'
+                  f'{poemas_de(len(C["poemas"]))} · {mes_anio(C["fecha"])}</span></a></li>')
     # enlaces a /breves/poesia/#poema-N (antes del cambio) abren el cuaderno propio
     salto = (f'<script>if(/^#poema-\\d+$/.test(location.hash))'
              f'location.replace("{url_cuaderno(PROPIO)}"+location.hash);</script>') if PROPIO else ""
