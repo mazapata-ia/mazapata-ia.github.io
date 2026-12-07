@@ -498,6 +498,12 @@ def estanteria():
                   f'<span class="tapa-autor">Cuaderno de Poesía</span>{tag}'
                   f'<span class="tapa-pie mono"><strong class="tapa-firma">{e(C["autor"])}</strong>'
                   f'{poemas_de(len(C["poemas"]))} · {mes_anio(C["fecha"])}</span></a></li>')
+    # cuaderno de una sola hoja: invitación a enviar poemas
+    tapas += (f'<li><a class="tapa tapa-invita" href="{BASE}enviar/">'
+              f'<span class="tapa-et mono">Una hoja en blanco</span>'
+              f'<span class="tapa-autor">Tu voz</span>'
+              f'<span class="tapa-invita-txt">Si escribes poesía, este cuaderno puede ser el tuyo. Envíanos tus poemas.</span>'
+              f'<span class="tapa-pie mono"><strong class="tapa-firma">Envía tu propuesta →</strong></span></a></li>')
     # enlaces a /breves/poesia/#poema-N (antes del cambio) abren el cuaderno propio
     salto = (f'<script>if(/^#poema-\\d+$/.test(location.hash))'
              f'location.replace("{url_cuaderno(PROPIO)}"+location.hash);</script>') if PROPIO else ""
