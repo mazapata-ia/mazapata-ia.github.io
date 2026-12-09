@@ -179,6 +179,21 @@ def por_seccion(sec):
 
 # ---------- plantilla ----------
 IDIOMAS = [("es", "Español"), ("en", "English"), ("pt", "Português"), ("fr", "Français")]
+# banderas en SVG (los emojis de bandera no se ven en Windows)
+BANDERAS = {
+    "es": '<rect width="30" height="10" fill="#FCD116"/><rect y="10" width="30" height="5" fill="#003893"/><rect y="15" width="30" height="5" fill="#CE1126"/>',
+    "en": ('<rect width="30" height="20" fill="#B22234"/>'
+           + "".join(f'<rect y="{1.54 * i:.2f}" width="30" height="1.54" fill="#fff"/>' for i in range(1, 13, 2))
+           + '<rect width="13" height="10.77" fill="#3C3B6E"/>'
+           + "".join(f'<circle cx="{1.6 + 2.2 * x:.1f}" cy="{1.5 + 2 * y:.1f}" r=".45" fill="#fff"/>' for y in range(5) for x in range(5))),
+    "pt": '<rect width="30" height="20" fill="#009C3B"/><path d="M15 2.5 27 10 15 17.5 3 10z" fill="#FFDF00"/><circle cx="15" cy="10" r="4.4" fill="#002776"/>',
+    "fr": '<rect width="10" height="20" fill="#002395"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ED2939"/>',
+}
+
+
+def bandera(cod):
+    return (f'<svg class="bandera" viewBox="0 0 30 20" width="21" height="14" aria-hidden="true" focusable="false">'
+            f'{BANDERAS[cod]}</svg>')
 
 
 def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head="", banda=True):
@@ -195,12 +210,15 @@ def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head=
         if cod == "es":
             return canon
         return f"https://translate.google.com/translate?sl=es&tl={cod}&hl={cod}&u={canon}"
-    def idiomas(lista):
-        return '<span class="sep" aria-hidden="true">·</span>'.join(
-            f'<a href="{e(idioma_url(c))}" hreflang="{c}" lang="{c}" data-idioma="{c}"'
-            f'{" aria-current=\"true\"" if c == "es" else ""}>{t}</a>' for c, t in lista)
-    idiomas_cortos = idiomas([("es", "ES"), ("en", "EN")])
-    idiomas_largos = idiomas(IDIOMAS)
+    def enlace_idioma(c, t):
+        return (f'<a href="{e(idioma_url(c))}" hreflang="{c}" lang="{c}" data-idioma="{c}"'
+                f'{" aria-current=\"true\"" if c == "es" else ""}>{bandera(c)}<span>{t}</span></a>')
+    opciones = "".join(f'<li>{enlace_idioma(c, t)}</li>' for c, t in IDIOMAS)
+    selector_idioma = (f'<details class="idioma-sel" translate="no"><summary aria-label="Idioma: Español. Cambiar idioma">'
+                       f'<span class="idioma-actual">{bandera("es")}<span class="mono">ES</span></span><i class="flecha" aria-hidden="true"></i></summary>'
+                       f'<div class="idioma-lista"><ul aria-label="Idiomas">{opciones}</ul>'
+                       f'<p class="idioma-nota">Traducción automática de Google</p></div></details>')
+    idiomas_largos = "".join(enlace_idioma(c, t) for c, t in IDIOMAS)
     apoyo = SITIO.get("apoyo", {})
     banda_html = f"""
 <section class="support-band" aria-label="Ofrendar a este espacio">
@@ -250,7 +268,7 @@ def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head=
     </a>
     <nav class="bar-center mono" aria-label="Accesos">{barra_html}</nav>
     <div class="bar-der">
-      <nav class="idiomas mono" aria-label="Idioma" translate="no">{idiomas_cortos}</nav>
+      {selector_idioma}
       <button class="menu-btn" id="menu-open" aria-expanded="false" aria-controls="menu" type="button">
         <i></i><i></i><span class="mono">Menú</span>
       </button>

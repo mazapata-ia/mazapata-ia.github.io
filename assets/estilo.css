@@ -848,14 +848,27 @@ html:is([data-lec-t], [data-lec-inter]) :is(.ofrendar-sub, .monto-guia, .kofi-me
 
 /* Idiomas (traducción automática de Google) */
 .bar-der { justify-self: end; display: flex; align-items: center; gap: 22px; }
-.idiomas { display: flex; align-items: baseline; gap: 6px; font-size: 11px; letter-spacing: .16em; }
-.idiomas a { color: var(--ink-soft); text-decoration: none; padding: 6px 2px; }
-.idiomas a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-.idiomas a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-.idiomas .sep { color: var(--ink-soft); }
-.menu-idiomas { padding: 0 0 48px; display: grid; gap: 10px; }
+.bandera { display: block; flex: none; width: 21px; height: 14px; box-shadow: 0 0 0 1px rgba(27, 26, 24, .18); }
+.idioma-sel { position: relative; }
+.idioma-sel summary { list-style: none; display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 999px; color: var(--ink); }
+.idioma-sel summary::-webkit-details-marker { display: none; }
+.idioma-sel summary:hover, .idioma-sel[open] summary { border-color: var(--ink); }
+.idioma-actual { display: flex; align-items: center; gap: 7px; font-size: 11px; letter-spacing: .14em; }
+.idioma-sel .flecha { width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s ease; }
+.idioma-sel[open] .flecha { transform: translateY(1px) rotate(-135deg); }
+.idioma-lista { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; list-style: none; margin: 0; padding: 6px; min-width: 190px;
+  background: #FBF8F3; border: 1px solid var(--ink); box-shadow: 0 18px 30px -18px rgba(27, 26, 24, .5); }
+.idioma-lista ul { list-style: none; margin: 0; padding: 0; }
+.idioma-nota { margin: 4px 12px 6px; padding-top: 8px; border-top: 1px solid var(--rule); font-family: var(--display); font-style: italic; font-size: 13px; color: var(--ink-soft); }
+.idioma-lista a, .menu-idiomas .idiomas a { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+.idioma-lista a { padding: 11px 12px; font-family: var(--display); font-size: 18px; }
+.idioma-lista a:hover, .idioma-lista a:focus-visible { background: rgba(78, 107, 103, .12); }
+.idioma-lista a[aria-current] { font-style: italic; color: var(--accent); }
+.idioma-lista a[aria-current]::after { content: "✓"; margin-left: auto; font-style: normal; font-size: 14px; }
+.menu-idiomas { padding: 0 0 48px; display: grid; gap: 12px; }
 .menu-idiomas > .mono { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); margin: 0; }
-.menu-idiomas .idiomas { font-size: 13px; letter-spacing: .06em; flex-wrap: wrap; gap: 4px 20px; }
-.menu-idiomas .idiomas .sep { display: none; }
+.menu-idiomas .idiomas { display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: 13px; letter-spacing: .06em; }
+.menu-idiomas .idiomas a { gap: 8px; padding: 4px 0; color: var(--ink-soft); }
+.menu-idiomas .idiomas a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .menu-idiomas-nota { font-family: var(--display); font-style: italic; font-size: 16px; line-height: 1.45; color: var(--ink-soft); max-width: 46ch; margin: 0; }
-@media (max-width: 620px) { .bar-der { gap: 16px; } .idiomas { font-size: 10px; } }
+@media (max-width: 620px) { .bar-der { gap: 14px; } .idioma-sel summary { padding: 7px 9px; gap: 6px; } .idioma-actual .mono { display: none; } }

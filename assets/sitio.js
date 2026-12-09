@@ -309,17 +309,29 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
   window.addEventListener("pageshow", function () { boton.disabled = false; boton.textContent = "Enviar propuesta"; });
 })();
 
-/* Idiomas: dentro del traductor de Google, marcar el idioma activo y volver al original */
+/* Idiomas: selector desplegable; dentro del traductor de Google marca el idioma activo y vuelve al original */
 (function () {
   var enGoogle = /\.translate\.goog$/.test(location.hostname);
   var m = location.search.match(/[?&]_x_tr_tl=([a-z-]+)/i);
   var actual = enGoogle && m ? m[1].toLowerCase() : "es";
   var original = "https://" + "mazapata-ia" + ".github.io" + location.pathname;
-  document.querySelectorAll(".idiomas a[data-idioma]").forEach(function (a) {
+  document.querySelectorAll("a[data-idioma]").forEach(function (a) {
     var c = a.getAttribute("data-idioma");
     if (c === actual) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
     if (enGoogle && c === "es") {
       a.addEventListener("click", function (ev) { ev.preventDefault(); window.top.location.href = original + location.hash; });
     }
+  });
+  var sel = document.querySelector(".idioma-sel");
+  if (!sel) return;
+  var elegido = sel.querySelector('a[data-idioma="' + actual + '"]');
+  if (elegido && actual !== "es") {
+    var caja = sel.querySelector(".idioma-actual");
+    caja.innerHTML = elegido.querySelector("svg").outerHTML + '<span class="mono">' + actual.toUpperCase() + "</span>";
+    sel.querySelector("summary").setAttribute("aria-label", "Idioma: " + elegido.textContent + ". Cambiar idioma");
+  }
+  document.addEventListener("click", function (ev) { if (sel.open && !sel.contains(ev.target)) sel.open = false; });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && sel.open) { sel.open = false; sel.querySelector("summary").focus(); }
   });
 })();
