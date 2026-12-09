@@ -178,6 +178,9 @@ def por_seccion(sec):
 
 
 # ---------- plantilla ----------
+IDIOMAS = [("es", "Español"), ("en", "English"), ("pt", "Português"), ("fr", "Français")]
+
+
 def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head="", banda=True):
     canon = URL + "/" + ruta
     titulo_full = (f"{SITIO['nombre']} · {SITIO['autora']}" if titulo == SITIO["nombre"]
@@ -188,6 +191,16 @@ def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head=
     barra_html = '<span class="sep" aria-hidden="true"> · </span>'.join(
         f'<a href="{BASE}{r}"{" aria-current=\"page\"" if ruta.startswith(r) else ""}>{t}</a>'
         for r, t in [("quien-habita/", "Quién habita"), ("ofrendar/", "Ofrendar"), ("enviar/", "Envía tu propuesta")])
+    def idioma_url(cod):
+        if cod == "es":
+            return canon
+        return f"https://translate.google.com/translate?sl=es&tl={cod}&hl={cod}&u={canon}"
+    def idiomas(lista):
+        return '<span class="sep" aria-hidden="true">·</span>'.join(
+            f'<a href="{e(idioma_url(c))}" hreflang="{c}" lang="{c}" data-idioma="{c}"'
+            f'{" aria-current=\"true\"" if c == "es" else ""}>{t}</a>' for c, t in lista)
+    idiomas_cortos = idiomas([("es", "ES"), ("en", "EN")])
+    idiomas_largos = idiomas(IDIOMAS)
     apoyo = SITIO.get("apoyo", {})
     banda_html = f"""
 <section class="support-band" aria-label="Ofrendar a este espacio">
@@ -231,14 +244,17 @@ def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head=
 <body>
 <div class="wrap">
   <header class="bar">
-    <a class="brand" href="{BASE}" aria-label="{e(SITIO['nombre'])}, inicio">
+    <a class="brand" href="{BASE}" aria-label="{e(SITIO['nombre'])}, inicio" translate="no">
       <picture class="brand-logo"><source srcset="{BASE}assets/logo-mini.webp" type="image/webp"><img src="{BASE}assets/logo-mini.png" width="34" height="45" alt=""></picture>
       <span>{e(SITIO['nombre'])}</span>
     </a>
     <nav class="bar-center mono" aria-label="Accesos">{barra_html}</nav>
-    <button class="menu-btn" id="menu-open" aria-expanded="false" aria-controls="menu" type="button">
-      <i></i><i></i><span class="mono">Menú</span>
-    </button>
+    <div class="bar-der">
+      <nav class="idiomas mono" aria-label="Idioma" translate="no">{idiomas_cortos}</nav>
+      <button class="menu-btn" id="menu-open" aria-expanded="false" aria-controls="menu" type="button">
+        <i></i><i></i><span class="mono">Menú</span>
+      </button>
+    </div>
   </header>
 </div>
 
@@ -257,6 +273,11 @@ def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head=
       <li><a href="{BASE}ofrendar/"><span class="mono">V</span><span>Ofrendar</span></a></li>
       <li><a href="{BASE}enviar/"><span class="mono">VI</span><span>Envía tu propuesta</span></a></li>
     </ol>
+    <div class="menu-idiomas">
+      <p class="mono">Leer en otro idioma</p>
+      <nav class="idiomas mono" aria-label="Idioma" translate="no">{idiomas_largos}</nav>
+      <p class="menu-idiomas-nota">Traducción automática de Google. Los textos se escriben en español: la poesía, sobre todo, pierde matices al traducirse.</p>
+    </div>
   </div>
 </nav>
 
@@ -404,7 +425,7 @@ def cuaderno(C):
         corta = renglones <= 9
         extra = f' corta" style="--arriba:{max(0, (13 - renglones) // 2)}' if corta else ""
         hojas += (f'<article class="hoja{extra}" id="poema-{i}" data-n="{i}" aria-label="Página {i} de {n}, de {autor}">'
-                  f'<p class="hoja-autor">{autor} · {C["fecha"][:4]}</p>'
+                  f'<p class="hoja-autor" translate="no">{autor} · {C["fecha"][:4]}</p>'
                   f'<div class="hoja-texto">{estrofas}</div><p class="folio mono">{i}</p></article>')
     if C.get("sobre"):
         ns = len(poemas) + 1
@@ -496,7 +517,7 @@ def estanteria():
         tag = MUESTRA_TAG if C.get("muestra") else ""
         tapas += (f'<li><a class="tapa" href="{url_cuaderno(C)}">'
                   f'<span class="tapa-autor">Cuaderno de Poesía</span>{tag}'
-                  f'<span class="tapa-pie mono"><strong class="tapa-firma">{e(C["autor"])}</strong>'
+                  f'<span class="tapa-pie mono"><strong class="tapa-firma" translate="no">{e(C["autor"])}</strong>'
                   f'{poemas_de(len(C["poemas"]))} · {mes_anio(C["fecha"])}</span></a></li>')
     # cuaderno de una sola hoja: invitación a enviar poemas
     tapas += (f'<li><a class="tapa tapa-invita" href="{BASE}enviar/">'
@@ -678,7 +699,7 @@ def quien_habita():
   <div>
     <p class="mono">IV — Quién habita</p>
     <h1>Quién habita</h1>
-    <p class="nombre">{e(SITIO['autora'])}</p>
+    <p class="nombre" translate="no">{e(SITIO['autora'])}</p>
     <p class="big">Pronto, unas palabras sobre quien escribe estas páginas: de dónde viene su escritura, qué la mueve y desde dónde mira el mundo.</p>
     <div class="contacto">
       <span class="mono">Escríbeme</span>
@@ -904,7 +925,7 @@ def privacidad():
 <li><strong>Correos:</strong> si escribes directamente, tu dirección de correo y lo que cuentes en el mensaje.</li>
 <li><strong>Ofrendas:</strong> los procesan Ko-fi, PayPal o tu banco. Ofrenda no recibe ni guarda datos de tarjetas o cuentas; puede recibir de esas plataformas el nombre y el mensaje que decidas dejar.</li>
 <li><strong>Preferencias de lectura:</strong> los ajustes del panel de lectura (tamaño de letra, colores, etc.) se guardan solo en tu navegador y no se envían a Ofrenda.</li></ul>
-<p>Ofrenda no usa cookies propias ni herramientas de analítica o publicidad. Los proveedores técnicos del sitio (GitHub, que lo aloja; Google Fonts, que entrega tipografías; y Ko-fi, en la página Ofrendar) pueden registrar datos técnicos como la dirección IP según sus propias políticas.</p>
+<p>Ofrenda no usa cookies propias ni herramientas de analítica o publicidad. Los proveedores técnicos del sitio (GitHub, que lo aloja; Google Fonts, que entrega tipografías; y Ko-fi, en la página Ofrendar) pueden registrar datos técnicos como la dirección IP según sus propias políticas. Si eliges leer el sitio en otro idioma, la página se abre a través del traductor de Google, que la procesa según sus propias políticas.</p>
 <p>Ofrenda no solicita datos sensibles. Te pedimos no incluirlos en tu propuesta ni en tus datos de contacto.</p>"""),
         ("finalidades", "Para qué se usan", """<ul><li>Leer y evaluar tu propuesta.</li>
 <li>Responderte y mantener contacto sobre ella.</li>

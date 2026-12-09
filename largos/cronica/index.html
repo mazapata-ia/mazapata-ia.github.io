@@ -22,21 +22,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=DM+Mono:wght@400;500&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/estilo.css?v=202612062142">
+<link rel="stylesheet" href="/assets/estilo.css?v=202612091605">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 </head>
 <body>
 <div class="wrap">
   <header class="bar">
-    <a class="brand" href="/" aria-label="Ofrenda, inicio">
+    <a class="brand" href="/" aria-label="Ofrenda, inicio" translate="no">
       <picture class="brand-logo"><source srcset="/assets/logo-mini.webp" type="image/webp"><img src="/assets/logo-mini.png" width="34" height="45" alt=""></picture>
       <span>Ofrenda</span>
     </a>
     <nav class="bar-center mono" aria-label="Accesos"><a href="/quien-habita/">Quién habita</a><span class="sep" aria-hidden="true"> · </span><a href="/ofrendar/">Ofrendar</a><span class="sep" aria-hidden="true"> · </span><a href="/enviar/">Envía tu propuesta</a></nav>
-    <button class="menu-btn" id="menu-open" aria-expanded="false" aria-controls="menu" type="button">
-      <i></i><i></i><span class="mono">Menú</span>
-    </button>
+    <div class="bar-der">
+      <nav class="idiomas mono" aria-label="Idioma" translate="no"><a href="https://mazapata-ia.github.io/largos/cronica/" hreflang="es" lang="es" data-idioma="es" aria-current="true">ES</a><span class="sep" aria-hidden="true">·</span><a href="https://translate.google.com/translate?sl=es&amp;tl=en&amp;hl=en&amp;u=https://mazapata-ia.github.io/largos/cronica/" hreflang="en" lang="en" data-idioma="en">EN</a></nav>
+      <button class="menu-btn" id="menu-open" aria-expanded="false" aria-controls="menu" type="button">
+        <i></i><i></i><span class="mono">Menú</span>
+      </button>
+    </div>
   </header>
 </div>
 
@@ -55,6 +58,11 @@
       <li><a href="/ofrendar/"><span class="mono">V</span><span>Ofrendar</span></a></li>
       <li><a href="/enviar/"><span class="mono">VI</span><span>Envía tu propuesta</span></a></li>
     </ol>
+    <div class="menu-idiomas">
+      <p class="mono">Leer en otro idioma</p>
+      <nav class="idiomas mono" aria-label="Idioma" translate="no"><a href="https://mazapata-ia.github.io/largos/cronica/" hreflang="es" lang="es" data-idioma="es" aria-current="true">Español</a><span class="sep" aria-hidden="true">·</span><a href="https://translate.google.com/translate?sl=es&amp;tl=en&amp;hl=en&amp;u=https://mazapata-ia.github.io/largos/cronica/" hreflang="en" lang="en" data-idioma="en">English</a><span class="sep" aria-hidden="true">·</span><a href="https://translate.google.com/translate?sl=es&amp;tl=pt&amp;hl=pt&amp;u=https://mazapata-ia.github.io/largos/cronica/" hreflang="pt" lang="pt" data-idioma="pt">Português</a><span class="sep" aria-hidden="true">·</span><a href="https://translate.google.com/translate?sl=es&amp;tl=fr&amp;hl=fr&amp;u=https://mazapata-ia.github.io/largos/cronica/" hreflang="fr" lang="fr" data-idioma="fr">Français</a></nav>
+      <p class="menu-idiomas-nota">Traducción automática de Google. Los textos se escriben en español: la poesía, sobre todo, pierde matices al traducirse.</p>
+    </div>
   </div>
 </nav>
 
@@ -94,7 +102,7 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/sitio.js?v=202612062142" defer></script>
-<script src="/assets/lectura.js?v=202612062142" defer></script>
+<script src="/assets/sitio.js?v=202612091605" defer></script>
+<script src="/assets/lectura.js?v=202612091605" defer></script>
 </body>
 </html>

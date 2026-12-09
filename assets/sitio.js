@@ -308,3 +308,18 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
   });
   window.addEventListener("pageshow", function () { boton.disabled = false; boton.textContent = "Enviar propuesta"; });
 })();
+
+/* Idiomas: dentro del traductor de Google, marcar el idioma activo y volver al original */
+(function () {
+  var enGoogle = /\.translate\.goog$/.test(location.hostname);
+  var m = location.search.match(/[?&]_x_tr_tl=([a-z-]+)/i);
+  var actual = enGoogle && m ? m[1].toLowerCase() : "es";
+  var original = "https://" + "mazapata-ia" + ".github.io" + location.pathname;
+  document.querySelectorAll(".idiomas a[data-idioma]").forEach(function (a) {
+    var c = a.getAttribute("data-idioma");
+    if (c === actual) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    if (enGoogle && c === "es") {
+      a.addEventListener("click", function (ev) { ev.preventDefault(); window.top.location.href = original + location.hash; });
+    }
+  });
+})();

@@ -845,3 +845,17 @@ html:is([data-lec-t], [data-lec-inter]) :is(.ofrendar-sub, .monto-guia, .kofi-me
   background: var(--paper); border: 1px solid var(--ink); border-radius: 6px; -moz-appearance: textfield; }
 .ir-pagina::-webkit-outer-spin-button, .ir-pagina::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .ir-pagina:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Idiomas (traducción automática de Google) */
+.bar-der { justify-self: end; display: flex; align-items: center; gap: 22px; }
+.idiomas { display: flex; align-items: baseline; gap: 6px; font-size: 11px; letter-spacing: .16em; }
+.idiomas a { color: var(--ink-soft); text-decoration: none; padding: 6px 2px; }
+.idiomas a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.idiomas a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.idiomas .sep { color: var(--ink-soft); }
+.menu-idiomas { padding: 0 0 48px; display: grid; gap: 10px; }
+.menu-idiomas > .mono { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); margin: 0; }
+.menu-idiomas .idiomas { font-size: 13px; letter-spacing: .06em; flex-wrap: wrap; gap: 4px 20px; }
+.menu-idiomas .idiomas .sep { display: none; }
+.menu-idiomas-nota { font-family: var(--display); font-style: italic; font-size: 16px; line-height: 1.45; color: var(--ink-soft); max-width: 46ch; margin: 0; }
+@media (max-width: 620px) { .bar-der { gap: 16px; } .idiomas { font-size: 10px; } }
