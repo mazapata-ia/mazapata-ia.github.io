@@ -936,3 +936,6 @@ html:is([data-lec-t], [data-lec-inter]) :is(.ofrendar-sub, .monto-guia, .kofi-me
 }
 @media print { .comentarios, .ventana { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .nube { animation: none; } }
+.art-title.largo { font-size: clamp(32px, 4.2vw, 56px); line-height: 1.04; max-width: 22ch; margin-bottom: 32px; }
+.com-nota a { color: inherit; }
+.com-acciones .btn-principal:disabled { opacity: .6; cursor: wait; }

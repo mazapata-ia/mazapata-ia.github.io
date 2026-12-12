@@ -25,7 +25,7 @@ MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto
          "septiembre", "octubre", "noviembre", "diciembre"]
 SECCIONES = {
     "breves": {"num": "I", "nombre": "Lo breve", "corto": "Lo breve", "titular": "Lo breve", "resumen": "Fragmentos, apuntes y piezas cortas que nacen de una lectura, una conversación o una imagen.", "desc": "Escritura de texto corto", "imagen": "grabado-breves"},
-    "largos": {"num": "II", "nombre": "Lo extenso", "corto": "Lo extenso", "desc": "Escritura de texto largo", "imagen": "grabado-largos", "titular": "Lo extenso", "resumen": "Ensayos y crónicas que piden más tiempo, más páginas y una lectura sin prisa."},
+    "largos": {"num": "II", "nombre": "Lo extenso", "corto": "Lo extenso", "desc": "Escritura de texto largo", "imagen": "grabado-largos", "titular": "Lo extenso", "resumen": "Ensayos, crónicas y cuentos que piden más tiempo, más páginas y una lectura sin prisa."},
     "lecturas": {"num": "III", "nombre": "Lo que se lee", "corto": "Lo que se lee",
                  "desc": "Lecturas que me atraviesan", "imagen": "grabado-lecturas", "titular": "Lo que se lee", "resumen": "Reflexiones sobre libros y artículos leídos, y sobre lo que dejan después de cerrarlos."},
 }
@@ -662,7 +662,10 @@ def cuerpo_html(x):
 def comentarios_html(x):
     """Comentarios del lector: aparecen como nubes al lado del formulario y quien comenta puede borrarlos."""
     i = e(x["id"])
-    return f"""<section class="comentarios" id="comentarios" data-escrito="{i}" aria-labelledby="com-tit-{i}">
+    api = SITIO.get("comentarios") or {}
+    datos_api = (f' data-api="{e(api["url"].rstrip("/"))}" data-clave="{e(api["clave"])}"'
+                 if api.get("url") and api.get("clave") else "")
+    return f"""<section class="comentarios" id="comentarios" data-escrito="{i}"{datos_api} aria-labelledby="com-tit-{i}">
         <div class="com-col">
           <h2 class="com-tit mono" id="com-tit-{i}">Deja tu comentario</h2>
           <form class="com-form" novalidate>
@@ -673,11 +676,12 @@ def comentarios_html(x):
             <p class="com-error" role="alert" hidden>Escribe algo antes de enviar tu comentario.</p>
             <div class="com-acciones"><button type="submit" class="btn-principal mono">Dejar comentario</button>
               <span class="com-cuenta mono" aria-live="off">0 / 1200</span></div>
-            <p class="com-nota">Por ahora tu comentario queda guardado solo en este dispositivo: lo ves aquí y puedes borrarlo cuando quieras. No se envía ni se guarda ningún dato tuyo en otro lugar.</p>
+            <p class="com-nota" data-modo="local"{" hidden" if datos_api else ""}>Por ahora tu comentario queda guardado solo en este dispositivo: lo ves aquí y puedes borrarlo cuando quieras. No se envía ni se guarda ningún dato tuyo en otro lugar.</p>
+            <p class="com-nota" data-modo="publico"{"" if datos_api else " hidden"}>Tu comentario y el nombre que escribas serán visibles para quien lea este texto. Desde este mismo navegador puedes borrarlo cuando quieras. No escribas datos personales como tu correo o tu teléfono. <a href="{BASE}privacidad/#datos">Datos personales</a>.</p>
           </form>
         </div>
         <div class="com-nubes" aria-live="polite" aria-label="Comentarios">
-          <p class="com-vacio">Aquí aparecerá tu comentario.</p>
+          <p class="com-vacio">{"Aún no hay comentarios. Deja el primero." if datos_api else "Aquí aparecerá tu comentario."}</p>
         </div>
       </section>"""
 
@@ -737,16 +741,16 @@ def escrito(x):
   <article class="article">
     <div class="lado"><dl class="meta">{meta}</dl>{lado}</div>
     <div>
-      <h1 class="art-title">{e(x['titulo'])}{tag}</h1>
+      <h1 class="art-title{" largo" if len(x['titulo']) > 60 else ""}">{e(x['titulo'])}{tag}</h1>
       {obra(x, "art-obra")}
       {cita}
       {aviso}
       <div class="prose{drop}">
 {cuerpo_html(x)}
       </div>
+      {firma}
       {coms}
       {refs}
-      {firma}
       {final}
       <div class="signoff"><span class="mono">{e(x.get('autor', SITIO['autora']))}</span><a class="mono" href="{BASE}ofrendar/">Ofrendar a este espacio</a></div>
       <nav class="pager" aria-label="Otros textos de la sección">{enlace(lista[i - 1] if i > 0 else None, "← Anterior")}{enlace(lista[i + 1] if i + 1 < len(lista) else None, "Siguiente →")}</nav>
@@ -997,6 +1001,7 @@ def privacidad():
         ("datos", "Qué datos se recogen", f"""<ul><li><strong>Formulario de propuestas:</strong> nombre o firma, correo electrónico, lugar desde donde escribes (opcional), unas líneas sobre ti (que pueden incluir tus redes sociales, tu profesión o lo que te caracterice) y el texto o archivo que envías.</li>
 <li><strong>Correos:</strong> si escribes directamente, tu dirección de correo y lo que cuentes en el mensaje.</li>
 <li><strong>Ofrendas:</strong> los procesan Ko-fi, PayPal o tu banco. Ofrenda no recibe ni guarda datos de tarjetas o cuentas; puede recibir de esas plataformas el nombre y el mensaje que decidas dejar.</li>
+{'<li><strong>Comentarios:</strong> el nombre (opcional) y el texto que escribas en los comentarios de un escrito se publican y cualquier persona que lea ese texto puede verlos. Se guardan en Supabase. Puedes borrar tu comentario desde el mismo navegador en que lo escribiste, o pedir que se borre escribiendo al correo de contacto. Ofrenda puede retirar comentarios ofensivos o con datos personales.</li>' if SITIO.get("comentarios") else ""}
 <li><strong>Preferencias de lectura:</strong> los ajustes del panel de lectura (tamaño de letra, colores, etc.) se guardan solo en tu navegador y no se envían a Ofrenda.</li></ul>
 <p>Ofrenda no usa cookies propias ni herramientas de analítica o publicidad. Los proveedores técnicos del sitio (GitHub, que lo aloja; Google Fonts, que entrega tipografías; y Ko-fi, en la página Ofrendar) pueden registrar datos técnicos como la dirección IP según sus propias políticas. Si eliges leer el sitio en otro idioma, la página se abre a través del traductor de Google, que la procesa según sus propias políticas.</p>
 <p>Ofrenda no solicita datos sensibles. Te pedimos no incluirlos en tu propuesta ni en tus datos de contacto.</p>"""),
@@ -1005,10 +1010,10 @@ def privacidad():
 <li>Si tu texto se publica y lo autorizas: mostrar junto a él tu nombre o firma, las líneas sobre ti y, si lo enviaste, el lugar.</li>
 <li>Atender tus consultas, solicitudes y reclamos.</li></ul>
 <p>Tus datos no se venden, no se alquilan y no se usan para enviarte publicidad.</p>"""),
-        ("terceros", "Quién más interviene", """<p>Para funcionar, Ofrenda se apoya en servicios de terceros que pueden tratar tus datos por cuenta de Ofrenda:</p>
+        ("terceros", "Quién más interviene", f"""<p>Para funcionar, Ofrenda se apoya en servicios de terceros que pueden tratar tus datos por cuenta de Ofrenda:</p>
 <ul><li><strong>FormSubmit</strong>, que recibe el formulario de propuestas y lo reenvía por correo.</li>
 <li><strong>Google (Gmail)</strong>, donde se reciben y guardan los correos.</li>
-<li><strong>GitHub</strong>, que aloja el sitio.</li></ul>
+<li><strong>GitHub</strong>, que aloja el sitio.</li>{'<li><strong>Supabase</strong>, que guarda los comentarios.</li>' if SITIO.get("comentarios") else ""}</ul>
 <p>Algunos de estos servicios guardan la información en servidores fuera de Colombia. Al enviar tu propuesta y dar tu autorización, aceptas que tus datos se traten en esos servidores para las finalidades descritas.</p>"""),
         ("menores", "Menores de edad", """<p>Si tienes menos de 18 años, envía tu propuesta con el acompañamiento y la autorización de tu madre, padre o representante legal.</p>"""),
         ("conservacion", "Cuánto tiempo se guardan", """<p>Los datos se guardan mientras sean necesarios para las finalidades descritas. Si tu texto está publicado, los datos que lo acompañan se conservan mientras siga publicado. Puedes pedir en cualquier momento que se borren tus datos y tu propuesta.</p>"""),
@@ -1121,6 +1126,8 @@ for k in ORDEN:
         escribir(f"{k}/{G['id']}/index.html", genero(k, G))
 for x in ESCRITOS:
     escribir(f"escritos/{x['id']}/index.html", escrito(x))
+    for viejo in x.get("antiguas", []):
+        escribir(f"escritos/{viejo}/index.html", redireccion(f"escritos/{x['id']}/", "Ir al texto"))
 for C in CUADERNOS:
     escribir(f"breves/poesia/{C['id']}/index.html", cuaderno(C))
     _pagina_de = {int(m.group(1)): i for i, t in enumerate(C["poemas"], 1) if (m := NUM_POEMA.match(t))}

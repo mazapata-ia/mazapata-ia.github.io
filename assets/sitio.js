@@ -356,61 +356,119 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
   });
 })();
 
-/* Comentarios: nubes al lado del formulario; quien comenta puede borrar su comentario */
+/* Comentarios: nubes al lado del formulario; quien comenta puede borrar su comentario.
+   Con data-api (Supabase) los comentarios son públicos; sin él quedan solo en este navegador. */
 (function () {
   var sec = document.querySelector(".comentarios[data-escrito]");
   if (!sec) return;
-  var clave = "ofrenda-comentarios:" + sec.getAttribute("data-escrito");
+  var escrito = sec.getAttribute("data-escrito");
+  var api = sec.getAttribute("data-api"), clave = sec.getAttribute("data-clave");
+  var publico = !!(api && clave);
+  var kLocal = "ofrenda-comentarios:" + escrito;     // modo local: los comentarios
+  var kMios = "ofrenda-mis-comentarios";             // modo público: {id: clave de borrado}
   var form = sec.querySelector(".com-form");
   var nubes = sec.querySelector(".com-nubes");
   var vacio = sec.querySelector(".com-vacio");
   var texto = form.querySelector("textarea");
   var nombre = form.querySelector("input[name=nombre]");
+  var boton = form.querySelector("button[type=submit]");
   var cuenta = sec.querySelector(".com-cuenta");
   var error = sec.querySelector(".com-error");
   var MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-  function leer() { try { return JSON.parse(localStorage.getItem(clave) || "[]"); } catch (e) { return []; } }
-  function guardar(l) { try { localStorage.setItem(clave, JSON.stringify(l)); return true; } catch (e) { return false; } }
-  var lista = leer();
-  function fechaTxt(ms) { var d = new Date(ms); return d.getDate() + " " + MESES[d.getMonth()] + " " + d.getFullYear(); }
+  function leerLS(k, def) { try { return JSON.parse(localStorage.getItem(k) || "null") || def; } catch (e) { return def; } }
+  function guardarLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function avisar(m) { error.textContent = m; error.hidden = false; }
+  function cab() {
+    var h = { "apikey": clave, "Content-Type": "application/json" };
+    if (/^eyJ/.test(clave)) h["Authorization"] = "Bearer " + clave;
+    return h;
+  }
+  function rpc(fn, cuerpo) {
+    return fetch(api + "/rest/v1/rpc/" + fn, { method: "POST", headers: cab(), body: JSON.stringify(cuerpo) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d && d.message || "Error"); return d; }); });
+  }
+  var lista = [];
+  var mios = publico ? leerLS(kMios, {}) : null;
+  function fechaTxt(v) { var d = new Date(v); return d.getDate() + " " + MESES[d.getMonth()] + " " + d.getFullYear(); }
+  function esMio(c) { return !publico || Object.prototype.hasOwnProperty.call(mios, c.id); }
+  function borrar(c) {
+    if (!publico) {
+      lista = lista.filter(function (x) { return x.id !== c.id; });
+      guardarLS(kLocal, lista); pintar(); return Promise.resolve();
+    }
+    return rpc("borrar_comentario", { p_id: c.id, p_clave: mios[c.id] }).then(function () {
+      delete mios[c.id]; guardarLS(kMios, mios);
+      lista = lista.filter(function (x) { return x.id !== c.id; }); pintar();
+    }).catch(function () { avisar("No se pudo borrar el comentario. Revisa tu conexión e inténtalo de nuevo."); });
+  }
   function nube(c) {
-    var art = document.createElement("article"); art.className = "nube"; art.setAttribute("data-id", c.id);
+    var art = document.createElement("article"); art.className = "nube" + (esMio(c) ? " mia" : "");
     var q = document.createElement("p"); q.className = "nube-quien";
     var n = document.createElement("span"); n.textContent = c.nombre || "Anónimo";
-    var t = document.createElement("time"); t.dateTime = new Date(c.fecha).toISOString(); t.textContent = fechaTxt(c.fecha);
+    var t = document.createElement("time"); t.dateTime = new Date(c.creado).toISOString(); t.textContent = fechaTxt(c.creado);
     q.appendChild(n); q.appendChild(t);
     var p = document.createElement("p"); p.className = "nube-texto"; p.textContent = c.texto;
-    var b = document.createElement("button"); b.type = "button"; b.className = "nube-borrar"; b.textContent = "Borrar";
-    b.setAttribute("aria-label", "Borrar tu comentario");
-    var espera;
-    b.addEventListener("click", function () {
-      if (!b.classList.contains("confirmar")) {
-        b.classList.add("confirmar"); b.textContent = "¿Borrar? Toca de nuevo";
-        espera = setTimeout(function () { b.classList.remove("confirmar"); b.textContent = "Borrar"; }, 4000);
-        return;
-      }
-      clearTimeout(espera);
-      lista = lista.filter(function (x) { return x.id !== c.id; });
-      guardar(lista); pintar(); texto.focus();
-    });
-    art.appendChild(q); art.appendChild(p); art.appendChild(b);
+    art.appendChild(q); art.appendChild(p);
+    if (esMio(c)) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "nube-borrar"; b.textContent = "Borrar";
+      b.setAttribute("aria-label", "Borrar tu comentario");
+      var espera;
+      b.addEventListener("click", function () {
+        if (!b.classList.contains("confirmar")) {
+          b.classList.add("confirmar"); b.textContent = "¿Borrar? Toca de nuevo";
+          espera = setTimeout(function () { b.classList.remove("confirmar"); b.textContent = "Borrar"; }, 4000);
+          return;
+        }
+        clearTimeout(espera); b.disabled = true; b.textContent = "Borrando…";
+        borrar(c).then(function () { texto.focus(); });
+      });
+      art.appendChild(b);
+    }
     return art;
   }
   function pintar() {
     nubes.querySelectorAll(".nube").forEach(function (x) { x.remove(); });
     vacio.hidden = lista.length > 0;
-    lista.slice().reverse().forEach(function (c) { nubes.appendChild(nube(c)); });
+    lista.slice().sort(function (a, b) { return new Date(b.creado) - new Date(a.creado); })
+      .forEach(function (c) { nubes.appendChild(nube(c)); });
+  }
+  function cargar() {
+    if (!publico) {
+      lista = leerLS(kLocal, []).map(function (c) { return { id: c.id, nombre: c.nombre, texto: c.texto, creado: c.creado || c.fecha }; });
+      pintar(); return;
+    }
+    vacio.textContent = "Cargando comentarios…";
+    fetch(api + "/rest/v1/comentarios?select=id,nombre,texto,creado&order=creado.asc&escrito=eq." + encodeURIComponent(escrito), { headers: cab() })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (d) { lista = d; vacio.textContent = "Aún no hay comentarios. Deja el primero."; pintar(); })
+      .catch(function () { vacio.textContent = "No se pudieron cargar los comentarios. Recarga la página para intentarlo de nuevo."; vacio.hidden = false; });
   }
   function contar() { cuenta.textContent = texto.value.length + " / " + texto.maxLength; }
   texto.addEventListener("input", function () { contar(); if (texto.value.trim()) error.hidden = true; });
+  function listo(c) {
+    lista.push(c); texto.value = ""; contar(); pintar();
+    if (window.matchMedia("(max-width: 760px)").matches) nubes.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
-    var t = texto.value.trim();
-    if (!t) { error.hidden = false; texto.focus(); return; }
-    lista.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), nombre: nombre.value.trim().slice(0, 60), texto: t.slice(0, 1200), fecha: Date.now() });
-    if (!guardar(lista)) { error.textContent = "Este navegador no permite guardar el comentario (puede estar en modo privado)."; error.hidden = false; lista.pop(); return; }
-    texto.value = ""; contar(); pintar();
-    if (window.matchMedia("(max-width: 760px)").matches) nubes.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    var t = texto.value.trim(), nom = nombre.value.trim().slice(0, 60);
+    if (!t) { avisar("Escribe algo antes de enviar tu comentario."); texto.focus(); return; }
+    error.hidden = true;
+    if (!publico) {
+      var c = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), nombre: nom, texto: t.slice(0, 1200), creado: Date.now() };
+      var todos = leerLS(kLocal, []); todos.push(c);
+      if (!guardarLS(kLocal, todos)) { avisar("Este navegador no permite guardar el comentario (puede estar en modo privado)."); return; }
+      listo(c); return;
+    }
+    boton.disabled = true; var rot = boton.textContent; boton.textContent = "Enviando…";
+    rpc("crear_comentario", { p_escrito: escrito, p_nombre: nom, p_texto: t.slice(0, 1200) })
+      .then(function (d) {
+        var r = Array.isArray(d) ? d[0] : d;
+        mios[r.id] = r.clave; guardarLS(kMios, mios);
+        listo({ id: r.id, nombre: nom, texto: t.slice(0, 1200), creado: r.creado });
+      })
+      .catch(function (e) { avisar(/seguidos/.test(e.message) ? e.message : "No se pudo publicar el comentario. Revisa tu conexión e inténtalo de nuevo."); })
+      .then(function () { boton.disabled = false; boton.textContent = rot; });
   });
-  contar(); pintar();
+  contar(); cargar();
 })();
