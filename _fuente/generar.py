@@ -735,6 +735,9 @@ def escrito(x):
             if x.get("referencias_html") else "")
     firma = ('<p class="hecho-por">' + "<br>".join(e(l) for l in x["firma"]) + '</p>') if x.get("firma") else ""
     coms = comentarios_html(x) if x.get("comentarios") else ""
+    cta = (f'<aside class="cta-ofrenda" aria-label="Ofrendar a este espacio"><div><p class="cta-tit">¿Te acompañó este texto?</p>'
+           f'<p class="cta-txt">Ofrenda se sostiene con los aportes libres de quienes leen. Con lo que puedas, este espacio sigue creciendo.</p></div>'
+           f'<a class="cta-btn mono" href="{BASE}ofrendar/">Ofrendar a este espacio</a></aside>')
     ventanas = "".join(ventana_html(V) for V in x.get("ventanas", []))
     cuerpo = f"""<div class="wrap">
   <a class="back mono" href="{BASE}{x['seccion']}/{genero_de(x)['id']}/">← {e(genero_de(x)['nombre'])} · {e(S['nombre'])}</a>
@@ -749,10 +752,11 @@ def escrito(x):
 {cuerpo_html(x)}
       </div>
       {firma}
+      {cta}
       {coms}
       {refs}
       {final}
-      <div class="signoff"><span class="mono">{e(x.get('autor', SITIO['autora']))}</span><a class="mono" href="{BASE}ofrendar/">Ofrendar a este espacio</a></div>
+      <div class="signoff"><span class="mono">{e(x.get('autor', SITIO['autora']))}</span></div>
       <nav class="pager" aria-label="Otros textos de la sección">{enlace(lista[i - 1] if i > 0 else None, "← Anterior")}{enlace(lista[i + 1] if i + 1 < len(lista) else None, "Siguiente →")}</nav>
     </div>
   </article>

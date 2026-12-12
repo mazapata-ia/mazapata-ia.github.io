@@ -939,3 +939,13 @@ html:is([data-lec-t], [data-lec-inter]) :is(.ofrendar-sub, .monto-guia, .kofi-me
 .art-title.largo { font-size: clamp(32px, 4.2vw, 56px); line-height: 1.04; max-width: 22ch; margin-bottom: 32px; }
 .com-nota a { color: inherit; }
 .com-acciones .btn-principal:disabled { opacity: .6; cursor: wait; }
+
+/* Llamado a ofrendar, justo debajo del contenido */
+.cta-ofrenda { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 28px; align-items: center; max-width: 66ch; margin: 40px 0 0; padding: 26px 30px; background: var(--accent); color: #F2EEE8; border-radius: 6px; }
+.cta-tit { margin: 0 0 6px; font-family: var(--display); font-size: 26px; line-height: 1.15; font-style: italic; }
+.cta-txt { margin: 0; font-size: 16.5px; line-height: 1.5; opacity: .92; }
+.cta-btn { display: inline-block; padding: 14px 24px; background: #F2EEE8; color: #2F4643; border-radius: 999px; text-decoration: none; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; white-space: nowrap; transition: transform .15s, background .15s; }
+.cta-btn:hover { background: #fff; transform: translateY(-1px); }
+.cta-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (max-width: 620px) { .cta-ofrenda { grid-template-columns: 1fr; padding: 24px 22px; } .cta-btn { justify-self: start; } }
+@media print { .cta-ofrenda { display: none; } }
