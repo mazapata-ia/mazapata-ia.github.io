@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://mazapata-ia.github.io/</loc><lastmod>2026-12-09</lastmod></url>
-<url><loc>https://mazapata-ia.github.io/breves/</loc><lastmod>2026-12-09</lastmod></url>
-<url><loc>https://mazapata-ia.github.io/breves/poesia/</loc><lastmod>2026-12-09</lastmod></url>
-<url><loc>https://mazapata-ia.github.io/largos/</loc><lastmod>2026-12-09</lastmod></url>
-<url><loc>https://mazapata-ia.github.io/lecturas/</loc><lastmod>2026-12-09</lastmod></url>
+<url><loc>https://mazapata-ia.github.io/</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://mazapata-ia.github.io/breves/</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://mazapata-ia.github.io/breves/poesia/</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://mazapata-ia.github.io/largos/</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://mazapata-ia.github.io/largos/ensayo/</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://mazapata-ia.github.io/lecturas/</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://mazapata-ia.github.io/breves/poesia/mariana-zapata/</loc><lastmod>2026-11-20</lastmod></url>
 <url><loc>https://mazapata-ia.github.io/quien-habita/</loc></url>
 <url><loc>https://mazapata-ia.github.io/ofrendar/</loc></url>
@@ -12,4 +13,5 @@
 <url><loc>https://mazapata-ia.github.io/terminos/</loc></url>
 <url><loc>https://mazapata-ia.github.io/derechos-de-autor/</loc></url>
 <url><loc>https://mazapata-ia.github.io/privacidad/</loc></url>
+<url><loc>https://mazapata-ia.github.io/escritos/mismo-idioma-distinta-voz/</loc><lastmod>2026-12-11</lastmod></url>
 </urlset>

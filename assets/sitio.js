@@ -335,3 +335,82 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
     if (ev.key === "Escape" && sel.open) { sel.open = false; sel.querySelector("summary").focus(); }
   });
 })();
+
+/* Ventanas con imagen en varios idiomas (enlaces dentro de un texto) */
+(function () {
+  document.querySelectorAll(".enlace-ventana[data-ventana]").forEach(function (b) {
+    var d = document.getElementById("ventana-" + b.getAttribute("data-ventana"));
+    if (!d || typeof d.showModal !== "function") return;
+    b.addEventListener("click", function (ev) { ev.preventDefault(); d.showModal(); });
+  });
+  document.querySelectorAll("dialog.ventana").forEach(function (d) {
+    var tabs = d.querySelectorAll(".ventana-idiomas [data-idioma]");
+    var imgs = d.querySelectorAll(".ventana-cuerpo img[data-idioma]");
+    function elegir(c) {
+      tabs.forEach(function (t) { t.setAttribute("aria-selected", t.getAttribute("data-idioma") === c ? "true" : "false"); });
+      imgs.forEach(function (i) { i.hidden = i.getAttribute("data-idioma") !== c; });
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { elegir(t.getAttribute("data-idioma")); }); });
+    d.querySelector(".ventana-cerrar").addEventListener("click", function () { d.close(); });
+    d.addEventListener("click", function (ev) { if (ev.target === d) d.close(); });
+  });
+})();
+
+/* Comentarios: nubes al lado del formulario; quien comenta puede borrar su comentario */
+(function () {
+  var sec = document.querySelector(".comentarios[data-escrito]");
+  if (!sec) return;
+  var clave = "ofrenda-comentarios:" + sec.getAttribute("data-escrito");
+  var form = sec.querySelector(".com-form");
+  var nubes = sec.querySelector(".com-nubes");
+  var vacio = sec.querySelector(".com-vacio");
+  var texto = form.querySelector("textarea");
+  var nombre = form.querySelector("input[name=nombre]");
+  var cuenta = sec.querySelector(".com-cuenta");
+  var error = sec.querySelector(".com-error");
+  var MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  function leer() { try { return JSON.parse(localStorage.getItem(clave) || "[]"); } catch (e) { return []; } }
+  function guardar(l) { try { localStorage.setItem(clave, JSON.stringify(l)); return true; } catch (e) { return false; } }
+  var lista = leer();
+  function fechaTxt(ms) { var d = new Date(ms); return d.getDate() + " " + MESES[d.getMonth()] + " " + d.getFullYear(); }
+  function nube(c) {
+    var art = document.createElement("article"); art.className = "nube"; art.setAttribute("data-id", c.id);
+    var q = document.createElement("p"); q.className = "nube-quien";
+    var n = document.createElement("span"); n.textContent = c.nombre || "Anónimo";
+    var t = document.createElement("time"); t.dateTime = new Date(c.fecha).toISOString(); t.textContent = fechaTxt(c.fecha);
+    q.appendChild(n); q.appendChild(t);
+    var p = document.createElement("p"); p.className = "nube-texto"; p.textContent = c.texto;
+    var b = document.createElement("button"); b.type = "button"; b.className = "nube-borrar"; b.textContent = "Borrar";
+    b.setAttribute("aria-label", "Borrar tu comentario");
+    var espera;
+    b.addEventListener("click", function () {
+      if (!b.classList.contains("confirmar")) {
+        b.classList.add("confirmar"); b.textContent = "¿Borrar? Toca de nuevo";
+        espera = setTimeout(function () { b.classList.remove("confirmar"); b.textContent = "Borrar"; }, 4000);
+        return;
+      }
+      clearTimeout(espera);
+      lista = lista.filter(function (x) { return x.id !== c.id; });
+      guardar(lista); pintar(); texto.focus();
+    });
+    art.appendChild(q); art.appendChild(p); art.appendChild(b);
+    return art;
+  }
+  function pintar() {
+    nubes.querySelectorAll(".nube").forEach(function (x) { x.remove(); });
+    vacio.hidden = lista.length > 0;
+    lista.slice().reverse().forEach(function (c) { nubes.appendChild(nube(c)); });
+  }
+  function contar() { cuenta.textContent = texto.value.length + " / " + texto.maxLength; }
+  texto.addEventListener("input", function () { contar(); if (texto.value.trim()) error.hidden = true; });
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var t = texto.value.trim();
+    if (!t) { error.hidden = false; texto.focus(); return; }
+    lista.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), nombre: nombre.value.trim().slice(0, 60), texto: t.slice(0, 1200), fecha: Date.now() });
+    if (!guardar(lista)) { error.textContent = "Este navegador no permite guardar el comentario (puede estar en modo privado)."; error.hidden = false; lista.pop(); return; }
+    texto.value = ""; contar(); pintar();
+    if (window.matchMedia("(max-width: 760px)").matches) nubes.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  contar(); pintar();
+})();

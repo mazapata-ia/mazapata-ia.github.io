@@ -659,6 +659,49 @@ def cuerpo_html(x):
     return "\n".join(f"<p>{e(p)}</p>" for p in partes if p)
 
 
+def comentarios_html(x):
+    """Comentarios del lector: aparecen como nubes al lado del formulario y quien comenta puede borrarlos."""
+    i = e(x["id"])
+    return f"""<section class="comentarios" id="comentarios" data-escrito="{i}" aria-labelledby="com-tit-{i}">
+        <div class="com-col">
+          <h2 class="com-tit mono" id="com-tit-{i}">Deja tu comentario</h2>
+          <form class="com-form" novalidate>
+            <label class="com-campo"><span class="mono">Tu nombre <i>(opcional)</i></span>
+              <input type="text" name="nombre" maxlength="60" autocomplete="name"></label>
+            <label class="com-campo"><span class="mono">Tu comentario</span>
+              <textarea name="texto" rows="5" maxlength="1200" required></textarea></label>
+            <p class="com-error" role="alert" hidden>Escribe algo antes de enviar tu comentario.</p>
+            <div class="com-acciones"><button type="submit" class="btn-principal mono">Dejar comentario</button>
+              <span class="com-cuenta mono" aria-live="off">0 / 1200</span></div>
+            <p class="com-nota">Por ahora tu comentario queda guardado solo en este dispositivo: lo ves aquí y puedes borrarlo cuando quieras. No se envía ni se guarda ningún dato tuyo en otro lugar.</p>
+          </form>
+        </div>
+        <div class="com-nubes" aria-live="polite" aria-label="Comentarios">
+          <p class="com-vacio">Aquí aparecerá tu comentario.</p>
+        </div>
+      </section>"""
+
+
+def ventana_html(V):
+    """Ventana que se abre al hacer clic en un enlace del texto: muestra una imagen en varios idiomas."""
+    i = e(V["id"])
+    pest = "".join(f'<button type="button" role="tab" class="mono" data-idioma="{e(m["idioma"])}" '
+                   f'aria-selected="{"true" if n == 0 else "false"}">{e(m["nombre"])}</button>'
+                   for n, m in enumerate(V["imagenes"]))
+    imgs = "".join(f'<img src="{BASE}{e(m["src"])}" width="{m["ancho"]}" height="{m["alto"]}" lang="{e(m["idioma"])}" '
+                   f'data-idioma="{e(m["idioma"])}" alt="Fragmento del documento Accents as capital ({e(m["nombre"])})"'
+                   f'{"" if n == 0 else " hidden"} loading="lazy">' for n, m in enumerate(V["imagenes"]))
+    return f"""
+<dialog class="ventana" id="ventana-{i}" aria-labelledby="ventana-tit-{i}">
+  <div class="ventana-cab">
+    <div class="ventana-idiomas" role="tablist" aria-label="Idioma de la imagen">{pest}</div>
+    <button type="button" class="ventana-cerrar mono" aria-label="Cerrar">Cerrar <span aria-hidden="true">✕</span></button>
+  </div>
+  <p class="ventana-tit" id="ventana-tit-{i}">{e(V["titulo"])}</p>
+  <div class="ventana-cuerpo">{imgs}</div>
+</dialog>"""
+
+
 def escrito(x):
     S = SECCIONES[x["seccion"]]
     lista = [y for y in por_seccion(x["seccion"]) if genero_de(y) is genero_de(x)]
@@ -681,6 +724,14 @@ def escrito(x):
                        f'alt="Dibujo en línea verde de una persona que sostiene un hilo; arriba, el hilo se enreda. Dibujo de {e(SITIO["autora"])}."></picture></figure>')
     lado = fig("dibujo-lado") if con_dibujo else ""
     final = fig("dibujo-final") if con_dibujo else ""
+    aviso = ('<p class="aviso-computador mono">Para mejorar la experiencia, navega desde un computador.</p>'
+             if x.get("aviso_computador") else "")
+    refs = (f'<section class="referencias" aria-labelledby="refs-{e(x["id"])}"><h2 class="mono" id="refs-{e(x["id"])}">'
+            f'{e(x.get("referencias_titulo", "Referencias"))}</h2>{x["referencias_html"]}</section>'
+            if x.get("referencias_html") else "")
+    firma = ('<p class="hecho-por">' + "<br>".join(e(l) for l in x["firma"]) + '</p>') if x.get("firma") else ""
+    coms = comentarios_html(x) if x.get("comentarios") else ""
+    ventanas = "".join(ventana_html(V) for V in x.get("ventanas", []))
     cuerpo = f"""<div class="wrap">
   <a class="back mono" href="{BASE}{x['seccion']}/{genero_de(x)['id']}/">← {e(genero_de(x)['nombre'])} · {e(S['nombre'])}</a>
   <article class="article">
@@ -689,15 +740,19 @@ def escrito(x):
       <h1 class="art-title">{e(x['titulo'])}{tag}</h1>
       {obra(x, "art-obra")}
       {cita}
+      {aviso}
       <div class="prose{drop}">
 {cuerpo_html(x)}
       </div>
+      {coms}
+      {refs}
+      {firma}
       {final}
       <div class="signoff"><span class="mono">{e(x.get('autor', SITIO['autora']))}</span><a class="mono" href="{BASE}ofrendar/">Ofrendar a este espacio</a></div>
       <nav class="pager" aria-label="Otros textos de la sección">{enlace(lista[i - 1] if i > 0 else None, "← Anterior")}{enlace(lista[i + 1] if i + 1 < len(lista) else None, "Siguiente →")}</nav>
     </div>
   </article>
-</div>"""
+</div>{ventanas}"""
     ld = {"@context": "https://schema.org", "@type": "Review" if x.get("obra") else "Article",
           "headline": x["titulo"], "datePublished": x["fecha"], "inLanguage": "es",
           "author": {"@type": "Person", "name": x.get("autor", SITIO["autora"])},
