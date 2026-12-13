@@ -209,7 +209,10 @@ def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head=
     def idioma_url(cod):
         if cod == "es":
             return canon
-        return f"https://translate.google.com/translate?sl=es&tl={cod}&hl={cod}&u={canon}"
+        # Directo al proxy de Google (translate.goog): evita el paso por translate.google.com,
+        # que en algunos navegadores y móviles no carga la traducción.
+        host = URL.split("://", 1)[1].replace("-", "--").replace(".", "-") + ".translate.goog"
+        return f"https://{host}/{ruta}?_x_tr_sl=es&_x_tr_tl={cod}&_x_tr_hl={cod}&_x_tr_pto=wapp"
     def enlace_idioma(c, t):
         return (f'<a href="{e(idioma_url(c))}" hreflang="{c}" lang="{c}" data-idioma="{c}"'
                 f'{" aria-current=\"true\"" if c == "es" else ""}>{bandera(c)}<span>{t}</span></a>')

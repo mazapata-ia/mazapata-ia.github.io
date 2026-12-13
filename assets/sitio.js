@@ -320,6 +320,13 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
     if (c === actual) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
     if (enGoogle && c === "es") {
       a.addEventListener("click", function (ev) { ev.preventDefault(); window.top.location.href = original + location.hash; });
+    } else if (enGoogle) {
+      /* Ya traducida: cambia de idioma en la misma página del traductor */
+      a.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        var q = "?_x_tr_sl=es&_x_tr_tl=" + c + "&_x_tr_hl=" + c + "&_x_tr_pto=wapp";
+        window.top.location.href = location.origin + location.pathname + q + location.hash;
+      });
     }
   });
   var sel = document.querySelector(".idioma-sel");
