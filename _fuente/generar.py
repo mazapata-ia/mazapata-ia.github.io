@@ -671,16 +671,22 @@ def comentarios_html(x):
     return f"""<section class="comentarios" id="comentarios" data-escrito="{i}"{datos_api} aria-labelledby="com-tit-{i}">
         <div class="com-col">
           <h2 class="com-tit mono" id="com-tit-{i}">Deja tu comentario</h2>
+          <div class="com-entrar" hidden>
+            <p>Para comentar, entra con tu cuenta de Google. Tu comentario aparecerá con el nombre de tu cuenta.</p>
+            <button type="button" class="com-google"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Entrar con Google</button>
+          </div>
+          <p class="com-quien" hidden>Comentas como <strong translate="no"></strong> · <button type="button">Salir</button></p>
           <form class="com-form" novalidate>
-            <label class="com-campo"><span class="mono">Tu nombre <i>(opcional)</i></span>
+            <label class="com-campo com-nombre"><span class="mono">Tu nombre <i>(opcional)</i></span>
               <input type="text" name="nombre" maxlength="60" autocomplete="name"></label>
-            <label class="com-campo"><span class="mono">Tu comentario</span>
+            <label class="com-campo com-texto"><span class="mono">Tu comentario</span>
               <textarea name="texto" rows="5" maxlength="1200" required></textarea></label>
             <p class="com-error" role="alert" hidden>Escribe algo antes de enviar tu comentario.</p>
             <div class="com-acciones"><button type="submit" class="btn-principal mono">Dejar comentario</button>
               <span class="com-cuenta mono" aria-live="off">0 / 1200</span></div>
             <p class="com-nota" data-modo="local"{" hidden" if datos_api else ""}>Por ahora tu comentario queda guardado solo en este dispositivo: lo ves aquí y puedes borrarlo cuando quieras. No se envía ni se guarda ningún dato tuyo en otro lugar.</p>
             <p class="com-nota" data-modo="publico"{"" if datos_api else " hidden"}>Tu comentario y el nombre que escribas serán visibles para quien lea este texto. Desde este mismo navegador puedes borrarlo cuando quieras. No escribas datos personales como tu correo o tu teléfono. <a href="{BASE}privacidad/#datos">Datos personales</a>.</p>
+            <p class="com-nota" data-modo="cuenta" hidden>Tu comentario se publica con el nombre de tu cuenta de Google y cualquiera que lea este texto puede verlo. Tu correo no se muestra. Puedes borrarlo cuando quieras, desde cualquier dispositivo en que entres con tu cuenta. <a href="{BASE}privacidad/#datos">Datos personales</a>.</p>
           </form>
         </div>
         <div class="com-nubes" aria-live="polite" aria-label="Comentarios">
@@ -1008,7 +1014,7 @@ def privacidad():
         ("datos", "Qué datos se recogen", f"""<ul><li><strong>Formulario de propuestas:</strong> nombre o firma, correo electrónico, lugar desde donde escribes (opcional), unas líneas sobre ti (que pueden incluir tus redes sociales, tu profesión o lo que te caracterice) y el texto o archivo que envías.</li>
 <li><strong>Correos:</strong> si escribes directamente, tu dirección de correo y lo que cuentes en el mensaje.</li>
 <li><strong>Ofrendas:</strong> los procesan Ko-fi, PayPal o tu banco. Ofrenda no recibe ni guarda datos de tarjetas o cuentas; puede recibir de esas plataformas el nombre y el mensaje que decidas dejar.</li>
-{'<li><strong>Comentarios:</strong> el nombre (opcional) y el texto que escribas en los comentarios de un escrito se publican y cualquier persona que lea ese texto puede verlos. Se guardan en Supabase. Puedes borrar tu comentario desde el mismo navegador en que lo escribiste, o pedir que se borre escribiendo al correo de contacto. Ofrenda puede retirar comentarios ofensivos o con datos personales.</li>' if SITIO.get("comentarios") else ""}
+{'<li><strong>Comentarios:</strong> para comentar entras con tu cuenta de Google. Ofrenda recibe de Google, a través de Supabase, tu nombre, tu correo y tu foto de perfil; solo se publican tu nombre y el texto de tu comentario, que cualquier persona que lea ese texto puede ver. Tu correo no se muestra ni se usa para escribirte. Puedes borrar tu comentario cuando quieras entrando con tu cuenta, o pedir que se borren tu comentario y tus datos escribiendo al correo de contacto. Los comentarios anteriores, hechos sin cuenta, muestran el nombre que se escribió en ese momento. Ofrenda puede retirar comentarios ofensivos o con datos personales.</li>' if SITIO.get("comentarios") else ""}
 <li><strong>Preferencias de lectura:</strong> los ajustes del panel de lectura (tamaño de letra, colores, etc.) se guardan solo en tu navegador y no se envían a Ofrenda.</li></ul>
 <p>Ofrenda no usa cookies propias ni herramientas de analítica o publicidad. Los proveedores técnicos del sitio (GitHub, que lo aloja; Google Fonts, que entrega tipografías; y Ko-fi, en la página Ofrendar) pueden registrar datos técnicos como la dirección IP según sus propias políticas. Si eliges leer el sitio en otro idioma, la página se abre a través del traductor de Google, que la procesa según sus propias políticas.</p>
 <p>Ofrenda no solicita datos sensibles. Te pedimos no incluirlos en tu propuesta ni en tus datos de contacto.</p>"""),
@@ -1020,7 +1026,7 @@ def privacidad():
         ("terceros", "Quién más interviene", f"""<p>Para funcionar, Ofrenda se apoya en servicios de terceros que pueden tratar tus datos por cuenta de Ofrenda:</p>
 <ul><li><strong>FormSubmit</strong>, que recibe el formulario de propuestas y lo reenvía por correo.</li>
 <li><strong>Google (Gmail)</strong>, donde se reciben y guardan los correos.</li>
-<li><strong>GitHub</strong>, que aloja el sitio.</li>{'<li><strong>Supabase</strong>, que guarda los comentarios.</li>' if SITIO.get("comentarios") else ""}</ul>
+<li><strong>GitHub</strong>, que aloja el sitio.</li>{'<li><strong>Supabase</strong>, que guarda los comentarios.</li><li><strong>Google</strong>, con cuya cuenta se entra para comentar.</li>' if SITIO.get("comentarios") else ""}</ul>
 <p>Algunos de estos servicios guardan la información en servidores fuera de Colombia. Al enviar tu propuesta y dar tu autorización, aceptas que tus datos se traten en esos servidores para las finalidades descritas.</p>"""),
         ("menores", "Menores de edad", """<p>Si tienes menos de 18 años, envía tu propuesta con el acompañamiento y la autorización de tu madre, padre o representante legal.</p>"""),
         ("conservacion", "Cuánto tiempo se guardan", """<p>Los datos se guardan mientras sean necesarios para las finalidades descritas. Si tu texto está publicado, los datos que lo acompañan se conservan mientras siga publicado. Puedes pedir en cualquier momento que se borren tus datos y tu propuesta.</p>"""),

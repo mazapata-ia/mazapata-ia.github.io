@@ -364,15 +364,18 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
 })();
 
 /* Comentarios: nubes al lado del formulario; quien comenta puede borrar su comentario.
-   Con data-api (Supabase) los comentarios son públicos; sin él quedan solo en este navegador. */
+   Con data-api (Supabase) los comentarios son públicos; sin él quedan solo en este navegador.
+   Si Google está activo en Supabase, se comenta con la cuenta de Google y el nombre sale de ella. */
 (function () {
   var sec = document.querySelector(".comentarios[data-escrito]");
   if (!sec) return;
   var escrito = sec.getAttribute("data-escrito");
   var api = sec.getAttribute("data-api"), clave = sec.getAttribute("data-clave");
   var publico = !!(api && clave);
+  var cuenta_modo = false;                            // true cuando se comenta con Google
   var kLocal = "ofrenda-comentarios:" + escrito;     // modo local: los comentarios
-  var kMios = "ofrenda-mis-comentarios";             // modo público: {id: clave de borrado}
+  var kMios = "ofrenda-mis-comentarios";             // comentarios anónimos antiguos: {id: clave de borrado}
+  var kSes = "ofrenda-sesion";                        // sesión de Google (Supabase)
   var form = sec.querySelector(".com-form");
   var nubes = sec.querySelector(".com-nubes");
   var vacio = sec.querySelector(".com-vacio");
@@ -381,32 +384,111 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
   var boton = form.querySelector("button[type=submit]");
   var cuenta = sec.querySelector(".com-cuenta");
   var error = sec.querySelector(".com-error");
+  var cajaEntrar = sec.querySelector(".com-entrar");
+  var cajaQuien = sec.querySelector(".com-quien");
   var MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   function leerLS(k, def) { try { return JSON.parse(localStorage.getItem(k) || "null") || def; } catch (e) { return def; } }
   function guardarLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function borrarLS(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function avisar(m) { error.textContent = m; error.hidden = false; }
-  function cab() {
+  function cab(tok) {
     var h = { "apikey": clave, "Content-Type": "application/json" };
-    if (/^eyJ/.test(clave)) h["Authorization"] = "Bearer " + clave;
+    if (tok) h["Authorization"] = "Bearer " + tok;
+    else if (/^eyJ/.test(clave)) h["Authorization"] = "Bearer " + clave;
     return h;
   }
-  function rpc(fn, cuerpo) {
-    return fetch(api + "/rest/v1/rpc/" + fn, { method: "POST", headers: cab(), body: JSON.stringify(cuerpo) })
+  function rpc(fn, cuerpo, tok) {
+    return fetch(api + "/rest/v1/rpc/" + fn, { method: "POST", headers: cab(tok), body: JSON.stringify(cuerpo) })
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d && d.message || "Error"); return d; }); });
   }
+
+  /* --- Sesión con Google --- */
+  function jwt(t) {
+    try {
+      var b = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b.length % 4) b += "=";
+      return JSON.parse(decodeURIComponent(escape(atob(b))));
+    } catch (e) { return null; }
+  }
+  function guardarSesion(d) {
+    var p = jwt(d.access_token) || {}, um = p.user_metadata || {};
+    var s = { at: d.access_token, rt: d.refresh_token, exp: Date.now() + (+d.expires_in || 3600) * 1000,
+              uid: p.sub, nombre: (um.full_name || um.name || "").trim() };
+    guardarLS(kSes, s); return s;
+  }
+  function sesion() { var s = leerLS(kSes, null); return s && s.at && s.rt ? s : null; }
+  function token() {
+    var s = sesion();
+    if (!s) return Promise.resolve(null);
+    if (s.exp - Date.now() > 60000) return Promise.resolve(s.at);
+    return fetch(api + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: cab(), body: JSON.stringify({ refresh_token: s.rt }) })
+      .then(function (r) {
+        if (r.ok) return r.json().then(function (d) { return guardarSesion(d).at; });
+        if (r.status === 400 || r.status === 401) { borrarLS(kSes); pintarSesion(); }
+        return null;
+      })
+      .catch(function () { return null; });
+  }
+  function entrar() {
+    location.href = api + "/auth/v1/authorize?provider=google&redirect_to=" +
+      encodeURIComponent(location.origin + location.pathname + location.search);
+  }
+  function salir() {
+    var s = sesion();
+    if (s) fetch(api + "/auth/v1/logout", { method: "POST", headers: cab(s.at) }).catch(function () {});
+    borrarLS(kSes); pintarSesion(); pintar();
+  }
+  // Vuelta desde Google: la sesión llega en el #fragmento de la dirección.
+  var volviendo = false, h = location.hash;
+  if (publico && /access_token=/.test(h)) {
+    var q = new URLSearchParams(h.slice(1));
+    guardarSesion({ access_token: q.get("access_token"), refresh_token: q.get("refresh_token"), expires_in: q.get("expires_in") });
+    volviendo = true;
+  } else if (publico && /error_description=/.test(h)) {
+    avisar("No se pudo entrar con Google. Inténtalo de nuevo.");
+    volviendo = true;
+  }
+  if (volviendo) history.replaceState(null, "", location.pathname + location.search + "#comentarios");
+
+  function mostrar(sel, si) { sec.querySelectorAll(sel).forEach(function (x) { x.hidden = !si; }); }
+  function pintarSesion() {
+    if (!cuenta_modo) return;
+    var s = sesion();
+    mostrar(".com-nombre", false);
+    mostrar(".com-nota", false);
+    cajaEntrar.hidden = !!s;
+    cajaQuien.hidden = !s;
+    mostrar(".com-texto, .com-acciones", !!s);
+    mostrar('.com-nota[data-modo="cuenta"]', true);
+    if (s) cajaQuien.querySelector("strong").textContent = s.nombre || "tu cuenta de Google";
+  }
+
+  /* --- Comentarios --- */
   var lista = [];
   var mios = publico ? leerLS(kMios, {}) : null;
   function fechaTxt(v) { var d = new Date(v); return d.getDate() + " " + MESES[d.getMonth()] + " " + d.getFullYear(); }
-  function esMio(c) { return !publico || Object.prototype.hasOwnProperty.call(mios, c.id); }
+  function esMio(c) {
+    if (!publico) return true;
+    if (Object.prototype.hasOwnProperty.call(mios, c.id)) return true;
+    var s = cuenta_modo && sesion();
+    return !!(s && c.user_id && c.user_id === s.uid);
+  }
+  function quitar(c) { lista = lista.filter(function (x) { return x.id !== c.id; }); pintar(); }
   function borrar(c) {
     if (!publico) {
       lista = lista.filter(function (x) { return x.id !== c.id; });
       guardarLS(kLocal, lista); pintar(); return Promise.resolve();
     }
-    return rpc("borrar_comentario", { p_id: c.id, p_clave: mios[c.id] }).then(function () {
-      delete mios[c.id]; guardarLS(kMios, mios);
-      lista = lista.filter(function (x) { return x.id !== c.id; }); pintar();
-    }).catch(function () { avisar("No se pudo borrar el comentario. Revisa tu conexión e inténtalo de nuevo."); });
+    var fallo = function () { avisar("No se pudo borrar el comentario. Revisa tu conexión e inténtalo de nuevo."); pintar(); };
+    if (Object.prototype.hasOwnProperty.call(mios, c.id)) {
+      return rpc("borrar_comentario", { p_id: c.id, p_clave: mios[c.id] }).then(function () {
+        delete mios[c.id]; guardarLS(kMios, mios); quitar(c);
+      }).catch(fallo);
+    }
+    return token().then(function (tok) {
+      if (!tok) { avisar("Tu sesión terminó. Entra de nuevo con Google para borrar tu comentario."); pintar(); return; }
+      return rpc("borrar_mi_comentario", { p_id: c.id }, tok).then(function () { quitar(c); });
+    }).catch(fallo);
   }
   function nube(c) {
     var art = document.createElement("article"); art.className = "nube" + (esMio(c) ? " mia" : "");
@@ -427,7 +509,7 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
           return;
         }
         clearTimeout(espera); b.disabled = true; b.textContent = "Borrando…";
-        borrar(c).then(function () { texto.focus(); });
+        borrar(c);
       });
       art.appendChild(b);
     }
@@ -439,14 +521,18 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
     lista.slice().sort(function (a, b) { return new Date(b.creado) - new Date(a.creado); })
       .forEach(function (c) { nubes.appendChild(nube(c)); });
   }
+  function traer(campos) {
+    return fetch(api + "/rest/v1/comentarios?select=" + campos + "&order=creado.asc&escrito=eq." + encodeURIComponent(escrito), { headers: cab() })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); });
+  }
   function cargar() {
     if (!publico) {
       lista = leerLS(kLocal, []).map(function (c) { return { id: c.id, nombre: c.nombre, texto: c.texto, creado: c.creado || c.fecha }; });
       pintar(); return;
     }
     vacio.textContent = "Cargando comentarios…";
-    fetch(api + "/rest/v1/comentarios?select=id,nombre,texto,creado&order=creado.asc&escrito=eq." + encodeURIComponent(escrito), { headers: cab() })
-      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+    (cuenta_modo ? traer("id,nombre,texto,creado,user_id").catch(function () { return traer("id,nombre,texto,creado"); })
+                 : traer("id,nombre,texto,creado"))
       .then(function (d) { lista = d; vacio.textContent = "Aún no hay comentarios. Deja el primero."; pintar(); })
       .catch(function () { vacio.textContent = "No se pudieron cargar los comentarios. Recarga la página para intentarlo de nuevo."; vacio.hidden = false; });
   }
@@ -455,6 +541,10 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
   function listo(c) {
     lista.push(c); texto.value = ""; contar(); pintar();
     if (window.matchMedia("(max-width: 760px)").matches) nubes.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function errorPublicar(e) {
+    var m = e && e.message || "";
+    avisar(/seguidos|nombre visible|Entra con/.test(m) ? m : "No se pudo publicar el comentario. Revisa tu conexión e inténtalo de nuevo.");
   }
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
@@ -468,14 +558,37 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
       listo(c); return;
     }
     boton.disabled = true; var rot = boton.textContent; boton.textContent = "Enviando…";
-    rpc("crear_comentario", { p_escrito: escrito, p_nombre: nom, p_texto: t.slice(0, 1200) })
-      .then(function (d) {
+    var envio;
+    if (cuenta_modo) {
+      envio = token().then(function (tok) {
+        if (!tok) throw new Error("Entra con tu cuenta de Google para comentar.");
+        return rpc("comentar", { p_escrito: escrito, p_texto: t.slice(0, 1200) }, tok).then(function (d) {
+          var r = Array.isArray(d) ? d[0] : d;
+          listo({ id: r.id, nombre: r.nombre, texto: t.slice(0, 1200), creado: r.creado, user_id: sesion().uid });
+        });
+      });
+    } else {
+      envio = rpc("crear_comentario", { p_escrito: escrito, p_nombre: nom, p_texto: t.slice(0, 1200) }).then(function (d) {
         var r = Array.isArray(d) ? d[0] : d;
         mios[r.id] = r.clave; guardarLS(kMios, mios);
         listo({ id: r.id, nombre: nom, texto: t.slice(0, 1200), creado: r.creado });
-      })
-      .catch(function (e) { avisar(/seguidos/.test(e.message) ? e.message : "No se pudo publicar el comentario. Revisa tu conexión e inténtalo de nuevo."); })
-      .then(function () { boton.disabled = false; boton.textContent = rot; });
+      });
+    }
+    envio.catch(errorPublicar).then(function () { boton.disabled = false; boton.textContent = rot; });
   });
-  contar(); cargar();
+  if (cajaEntrar) cajaEntrar.querySelector("button").addEventListener("click", entrar);
+  if (cajaQuien) cajaQuien.querySelector("button").addEventListener("click", salir);
+
+  function empezar() {
+    contar(); pintarSesion(); cargar();
+    if (volviendo) sec.scrollIntoView({ block: "start" });
+  }
+  if (!publico) { empezar(); return; }
+  // ¿Está activo el inicio de sesión con Google en Supabase?
+  boton.disabled = true;
+  fetch(api + "/auth/v1/settings", { headers: cab() })
+    .then(function (r) { return r.ok ? r.json() : {}; })
+    .then(function (d) { cuenta_modo = !!(d && d.external && d.external.google); })
+    .catch(function () {})
+    .then(function () { boton.disabled = false; empezar(); });
 })();

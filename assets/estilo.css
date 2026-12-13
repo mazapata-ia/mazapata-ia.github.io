@@ -949,3 +949,15 @@ html:is([data-lec-t], [data-lec-inter]) :is(.ofrendar-sub, .monto-guia, .kofi-me
 .cta-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 @media (max-width: 620px) { .cta-ofrenda { grid-template-columns: 1fr; padding: 24px 22px; } .cta-btn { justify-self: start; } }
 @media print { .cta-ofrenda { display: none; } }
+
+/* Comentar con la cuenta de Google */
+.com-entrar { display: grid; gap: 14px; justify-items: start; margin-bottom: 16px; }
+.com-entrar p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink-soft); }
+.com-google { display: inline-flex; align-items: center; gap: 10px; padding: 11px 20px; font: inherit; font-size: 15px; color: #1F1F1F; background: #FFFFFF; border: 1px solid #C9C3B8; border-radius: 999px; cursor: pointer; }
+.com-google:hover { border-color: var(--accent); }
+.com-google:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.com-quien { margin: 0 0 14px; font-size: 15px; color: var(--ink-soft); }
+.com-quien strong { color: var(--ink); font-weight: 600; }
+.com-quien button { padding: 0; border: 0; border-bottom: 1px solid currentColor; background: none; font: inherit; color: var(--ink-soft); cursor: pointer; }
+.com-quien button:hover { color: var(--accent); }
+.com-entrar[hidden], .com-quien[hidden], .com-campo[hidden], .com-acciones[hidden] { display: none; }
