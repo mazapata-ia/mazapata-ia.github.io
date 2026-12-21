@@ -36,7 +36,7 @@ GENEROS = {
     "lecturas": [{"id": "libros", "nombre": "Libros"}, {"id": "articulos", "nombre": "Artículos"}],
 }
 ORDEN = ["breves", "largos", "lecturas"]
-GENERADAS = ["breves", "largos", "lecturas", "acerca", "quien-habita", "apoyar", "ofrendar", "enviar", "terminos", "derechos-de-autor", "privacidad", "escritos"]
+GENERADAS = ["breves", "largos", "lecturas", "acerca", "quien-habita", "apoyar", "ofrendar", "enviar", "terminos", "derechos-de-autor", "privacidad", "escritos", "anuncia"]
 
 e = lambda s: html.escape(str(s), quote=True)
 
@@ -316,7 +316,7 @@ def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head=
   <div class="wrap pie-legal">
     <p class="mono">© {ANIO} Ofrenda · Cada texto pertenece a quien lo firma. Todos los derechos reservados.</p>
     <nav class="mono" aria-label="Políticas">
-      <a href="{BASE}terminos/">Términos y condiciones</a><a href="{BASE}derechos-de-autor/">Derechos de autor</a><a href="{BASE}privacidad/">Datos personales</a>
+      <a href="{BASE}terminos/">Términos y condiciones</a><a href="{BASE}derechos-de-autor/">Derechos de autor</a><a href="{BASE}privacidad/">Datos personales</a><a href="{BASE}anuncia/">Anuncia en Ofrenda</a>
     </nav>
   </div>
 </footer>
@@ -413,6 +413,10 @@ def portada():
     </div>
     <div class="issue"><span class="mono">{detalle}</span></div>
   </section>"""
+    _i = dest_html.find("</section>")
+    if _i != -1:
+        _i += len("</section>")
+        dest_html = dest_html[:_i] + "\n  " + anuncio_html("anuncio-portada") + dest_html[_i:]
     cuerpo = f"""<div class="wrap">
   <section class="hero">
     <div>
@@ -763,6 +767,7 @@ def escrito(x):
       </div>
       {firma}
       {cta}
+      {anuncio_html("anuncio-texto") if not x.get("poemas") and x["seccion"] in ("largos", "lecturas") else ""}
       {coms}
       {refs}
       {final}
@@ -1083,6 +1088,73 @@ def redireccion(destino, texto="Ir a Quién habita"):
 """
 
 
+# Publicidad. Un solo formato, propio del sitio: tarjeta nativa, estática y marcada
+# como «Publicidad». Sin scripts de terceros, sin cookies, sin ventanas emergentes,
+# sin animación, máximo una por página y nunca dentro de un poema ni de un texto.
+# Mientras no haya anunciantes, el espacio se anuncia a sí mismo («Anuncia en Ofrenda»).
+# Para un anunciante real, cambia estos campos (la imagen va en assets/ del sitio).
+PUBLICIDAD = {
+    "marca": "Ofrenda",
+    "titulo": "Este espacio puede acompañar tu proyecto",
+    "texto": "Editoriales, librerías, talleres y marcas afines pueden llegar a quienes leen sin prisa, con un anuncio que respeta la lectura.",
+    "enlace": "anuncia/",
+    "accion": "Anuncia en Ofrenda",
+    "imagen": None,   # p. ej. "assets/anuncio-editorial.webp" (cuadrada, 600 × 600)
+}
+
+
+def anuncio_html(cls=""):
+    P = PUBLICIDAD
+    externo = P["enlace"].startswith("http")
+    href = P["enlace"] if externo else BASE + P["enlace"]
+    rel = ' target="_blank" rel="sponsored noopener"' if externo else ""
+    propio = P["marca"] == SITIO["nombre"]
+    et = "Publicidad" if propio else f"Publicidad · {e(P['marca'])}"
+    img = (f'<img class="anuncio-img" src="{BASE}{e(P["imagen"])}" width="600" height="600" loading="lazy" alt="">'
+           if P.get("imagen") else "")
+    return (f'<aside class="anuncio{(" " + cls) if cls else ""}" aria-label="Publicidad">'
+            f'<p class="anuncio-et mono">{et}</p>'
+            f'<a class="anuncio-cuerpo" href="{href}"{rel}>{img}<span class="anuncio-txt">'
+            f'<span class="anuncio-tit">{e(P["titulo"])}</span>'
+            f'<span class="anuncio-desc">{e(P["texto"])}</span>'
+            f'<span class="anuncio-accion mono">{e(P["accion"])}</span></span></a></aside>')
+
+
+def anuncia():
+    formatos = [
+        ("Tarjeta en la portada", "Aparece entre las secciones de la portada, con el mismo papel y tipografía del sitio. Una sola por vez."),
+        ("Tarjeta al final de un texto", "En Lo extenso y Lo que se lee, después de que el texto termina: nunca interrumpe la lectura."),
+        ("Patrocinio de una sección", "«Con el apoyo de…» en una sección o un cuaderno, sin intervenir lo que se publica."),
+    ]
+    reglas = [
+        "Todo anuncio dice «Publicidad» y el nombre de quien lo paga.",
+        "Sin ventanas emergentes, sin anuncios fijos que tapen el texto, sin sonido ni animación.",
+        "Sin rastreadores ni cookies de terceros: no seguimos a quien lee.",
+        "Nunca dentro de un poema ni en medio de un texto.",
+        "Solo marcas y proyectos afines a la escritura, la lectura, el arte y el pensamiento. Ofrenda puede decir que no.",
+        "Quien anuncia no decide ni edita lo que se publica.",
+    ]
+    f_html = "".join(f'<li><b>{e(t)}</b><span>{e(d)}</span></li>' for t, d in formatos)
+    r_html = "".join(f"<li>{e(r)}</li>" for r in reglas)
+    cuerpo = f"""<div class="wrap"><section class="page anuncia">
+  <div>
+    <p class="mono">Ofrenda · Publicidad</p>
+    <h1>Anuncia en Ofrenda</h1>
+    <p class="big">Un lugar para pocas marcas, elegidas con cuidado, frente a personas que leen sin prisa.</p>
+    <h2 class="mono anuncia-sub">Formatos</h2>
+    <ul class="anuncia-formatos">{f_html}</ul>
+    <h2 class="mono anuncia-sub">Lo que no hacemos</h2>
+    <ul class="anuncia-reglas">{r_html}</ul>
+    <div class="contacto">
+      <span class="mono">Escríbenos para conversar</span>
+      {correo_html()}
+    </div>
+  </div>
+  <aside>{anuncio_html("anuncio-muestra")}<p class="anuncia-nota mono">Así se ve un anuncio en Ofrenda</p></aside>
+</section></div>"""
+    return pagina("anuncia/", "Anuncia en Ofrenda", "Publicidad en Ofrenda: formatos y principios.", cuerpo)
+
+
 def apoyar():
     A = SITIO.get("apoyo", {})
     formas = ""
@@ -1172,6 +1244,7 @@ escribir("privacidad/index.html", privacidad())
 escribir("acerca/index.html", redireccion("quien-habita/"))
 escribir("ofrendar/index.html", apoyar())
 escribir("apoyar/index.html", redireccion("ofrendar/", "Ir a Ofrendar"))
+escribir("anuncia/index.html", anuncia())
 escribir("404.html", no_encontrado())
 
 hoy = datetime.date.today().isoformat()
@@ -1180,7 +1253,7 @@ for k in ORDEN:
     urls += [(f"{k}/", hoy)] + [(f"{k}/{G['id']}/", hoy) for G in GENEROS[k] if reales_genero(k, G)]
 urls += [(f"breves/poesia/{C['id']}/", C["fecha"]) for C in CUADERNOS if not C.get("muestra")]
 urls += [(url_libro(L)[len(BASE):], L["fecha"]) for L in LIBROS if not L.get("muestra")]
-urls += [("quien-habita/", None), ("ofrendar/", None), ("enviar/", None), ("terminos/", None), ("derechos-de-autor/", None), ("privacidad/", None)]
+urls += [("quien-habita/", None), ("ofrendar/", None), ("enviar/", None), ("terminos/", None), ("derechos-de-autor/", None), ("privacidad/", None), ("anuncia/", None)]
 urls += [(f"escritos/{x['id']}/", x["fecha"]) for x in ESCRITOS if not x.get("muestra")]
 sm = "".join(f"<url><loc>{e(URL + '/' + u)}</loc>{f'<lastmod>{m}</lastmod>' if m else ''}</url>\n" for u, m in urls)
 escribir("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
