@@ -1032,3 +1032,15 @@ html:is([data-lec-t], [data-lec-inter]) :is(.ofrendar-sub, .monto-guia, .kofi-me
 @media (prefers-reduced-motion: reduce) { .suscribe[open] { animation: none; } }
 html[data-lec-anim="ninguna"] .suscribe[open] { animation: none; }
 @media print { .suscribe { display: none; } }
+.suscribe-elige { margin: 0 0 10px; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-soft); }
+.suscribe-montos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 14px; }
+.suscribe-monto { display: grid; gap: 2px; padding: 14px 6px 12px; border: 1.5px solid var(--accent); border-radius: 10px; text-decoration: none; color: var(--accent); background: transparent; transition: background .15s, color .15s, transform .15s; }
+.suscribe-monto b { font-family: var(--display); font-size: 24px; font-weight: 500; line-height: 1; }
+.suscribe-monto span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+.suscribe-monto.destacado { background: var(--accent); color: #F2EEE8; }
+.suscribe-monto:hover { background: #2F4643; border-color: #2F4643; color: #F2EEE8; transform: translateY(-1px); }
+.suscribe-si { background: transparent; color: var(--accent); border: 1px solid var(--rule); padding: 12px 20px; }
+.suscribe-si:hover { background: var(--paper); color: var(--ink); border-color: var(--ink); }
+.eleccion { margin: 0 0 14px; padding: 16px 18px; background: #D9773A; color: #1F1D1A; border-radius: 6px; }
+.eleccion-tit { margin: 0 0 6px; font-family: var(--display); font-style: italic; font-size: 22px; }
+.eleccion-pasos { margin: 0; padding-left: 20px; font-size: 15.5px; line-height: 1.5; }

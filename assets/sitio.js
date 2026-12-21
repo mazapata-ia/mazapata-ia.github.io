@@ -620,3 +620,14 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
   var si = d.querySelector(".suscribe-si");
   if (si) si.addEventListener("click", function () { d.close(); });
 })();
+
+/* Ofrendar: si se llega desde la ventana con un monto, mostrarlo sobre el recuadro de Ko-fi */
+(function () {
+  var caja = document.getElementById("eleccion");
+  if (!caja) return;
+  var q = new URLSearchParams(location.search), m = q.get("monto");
+  if (!m || !/^\d{1,4}$/.test(m)) return;
+  caja.querySelector(".eleccion-monto").textContent = "US$" + m;
+  caja.querySelector(".eleccion-num").textContent = m;
+  caja.hidden = false;
+})();

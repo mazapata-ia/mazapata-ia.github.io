@@ -196,6 +196,16 @@ def bandera(cod):
             f'{BANDERAS[cod]}</svg>')
 
 
+# Ofrenda mensual: montos de la ventana. Cuando existan los niveles mensuales en Ko-fi,
+# pega aquí el enlace de cada uno y el botón llevará directo a ese nivel (monto y mensual ya marcados).
+MONTOS_MENSUALES = (5, 10, 20)
+NIVELES_KOFI = {5: "", 10: "", 20: ""}
+
+
+def url_nivel(m):
+    return NIVELES_KOFI.get(m) or f"{BASE}ofrendar/?monto={m}&amp;frecuencia=mensual#kofi"
+
+
 SIN_VENTANA = ("ofrendar/", "apoyar/", "anuncia/", "enviar/", "terminos/", "derechos-de-autor/", "privacidad/")
 
 
@@ -204,6 +214,10 @@ def ventana_suscripcion(ruta):
     Aparece una vez y vuelve a lo sumo cada 14 días; no usa cookies (solo el aparato del lector)."""
     if ruta.startswith(SIN_VENTANA):
         return ""
+    montos = "".join(
+        f'<a class="suscribe-monto{" destacado" if m == 10 else ""}" href="{url_nivel(m)}"'
+        f'{" autofocus" if m == 10 else ""}><b>US${m}</b><span class="mono">al mes</span></a>'
+        for m in MONTOS_MENSUALES)
     return f"""
 <dialog class="suscribe" id="suscribe" aria-labelledby="suscribe-tit">
   <form method="dialog" class="suscribe-cerrar-f"><button class="suscribe-cerrar" value="cerrar" aria-label="Cerrar">×</button></form>
@@ -211,8 +225,9 @@ def ventana_suscripcion(ruta):
   <p class="suscribe-et mono">Ofrenda mensual</p>
   <h2 id="suscribe-tit">Sostén lo que lees, cada mes</h2>
   <p class="suscribe-txt">Ofrendando cada mes, este espacio sigue escribiéndose.</p>
-  <ul class="suscribe-montos mono" aria-label="Ejemplos de ofrenda mensual"><li>US$3 / mes</li><li>US$5 / mes</li><li>US$10 / mes</li></ul>
-  <a class="suscribe-si mono" href="{BASE}ofrendar/#kofi" autofocus>Ofrendar cada mes</a>
+  <p class="suscribe-elige mono">Elige tu ofrenda mensual</p>
+  <div class="suscribe-montos">{montos}</div>
+  <a class="suscribe-si mono" href="{BASE}ofrendar/?frecuencia=mensual#kofi">Otro monto cada mes</a>
   <form method="dialog"><button class="suscribe-no mono" value="no">Más tarde, seguir leyendo</button></form>
   <p class="suscribe-nota">Cancelas cuando quieras. También puedes ofrendar una sola vez.</p>
 </dialog>"""
@@ -1186,6 +1201,7 @@ def apoyar():
             src = f'https://ko-fi.com/{e(o["usuario"])}/?hidefeed=true&amp;widget=true&amp;embed=true'
             formas += (f'<li class="aporte" id="kofi">{cab}<div class="breb kofi"><div class="breb-marco">'
                        f'<p class="breb-et mono">Un gesto desde cualquier lugar</p>'
+                       f'<div class="eleccion" id="eleccion" hidden><p class="eleccion-tit">Tu ofrenda: <b class="eleccion-monto"></b> cada mes</p><ol class="eleccion-pasos"><li>En el recuadro, toca <b>Monthly</b>.</li><li>Escribe <b class="eleccion-num"></b> y confirma.</li></ol></div>'
                        f'<div class="kofi-panel"><iframe id="kofiframe" src="{src}" '
                        f'title="Ofrendar en Ko-fi" loading="lazy" height="550"></iframe></div>'
                        f'<p class="kofi-mensual"><b>¿Ofrenda cada mes?</b> En Ko-fi marca la opción mensual: una ofrenda pequeña y constante sostiene más que una grande y única.</p>'
