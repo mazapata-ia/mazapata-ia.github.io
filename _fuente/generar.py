@@ -1200,7 +1200,7 @@ def apoyar():
         if tipo == "kofi" and o.get("usuario"):
             src = f'https://ko-fi.com/{e(o["usuario"])}/?hidefeed=true&amp;widget=true&amp;embed=true'
             formas += (f'<li class="aporte" id="kofi">{cab}<div class="breb kofi"><div class="breb-marco">'
-                       f'<p class="breb-et mono">Un gesto desde cualquier lugar</p>'
+                       f'<p class="breb-et mono">Desde cualquier lugar</p>'
                        f'<div class="eleccion" id="eleccion" hidden><p class="eleccion-tit">Tu ofrenda: <b class="eleccion-monto"></b> cada mes</p><ol class="eleccion-pasos"><li>En el recuadro, toca <b>Monthly</b>.</li><li>Escribe <b class="eleccion-num"></b> y confirma.</li></ol></div>'
                        f'<div class="kofi-panel"><iframe id="kofiframe" src="{src}" '
                        f'title="Ofrendar en Ko-fi" loading="lazy" height="550"></iframe></div>'
@@ -1210,7 +1210,7 @@ def apoyar():
             qr = (f'<div class="breb-qr"><img src="{BASE}{e(o["qr"])}" width="600" height="600" '
                   f'alt="Código QR de Bre-B para ofrendar"></div>' if o.get("qr") else "")
             formas += (f'<li class="aporte">{cab}<div class="breb"><div class="breb-marco">'
-                       f'<p class="breb-et mono">Un gesto desde aquí</p>'
+                       f'<p class="breb-et mono">Desde aquí</p>'
                        f'<div class="breb-cuerpo">{qr}<div class="breb-llave">'
                        f'<span class="mono">Llave Bre-B</span>'
                        f'<code class="llave">{e(o["llave"])}</code>'
