@@ -210,10 +210,10 @@ def ventana_suscripcion(ruta):
   <picture class="suscribe-logo"><source srcset="{BASE}assets/logo-mini.webp" type="image/webp"><img src="{BASE}assets/logo-mini.png" width="60" height="80" alt=""></picture>
   <p class="suscribe-et mono">Ofrenda mensual</p>
   <h2 id="suscribe-tit">Sostén lo que lees, cada mes</h2>
-  <p class="suscribe-txt">Ofrenda es libre: no cobramos por leer. Vive de quienes la acompañan. Con una ofrenda pequeña cada mes, este espacio sigue escribiéndose.</p>
+  <p class="suscribe-txt">Ofrendando cada mes, este espacio sigue escribiéndose.</p>
   <ul class="suscribe-montos mono" aria-label="Ejemplos de ofrenda mensual"><li>US$3 / mes</li><li>US$5 / mes</li><li>US$10 / mes</li></ul>
   <a class="suscribe-si mono" href="{BASE}ofrendar/#kofi" autofocus>Ofrendar cada mes</a>
-  <form method="dialog"><button class="suscribe-no mono" value="no">Ahora no, seguir leyendo</button></form>
+  <form method="dialog"><button class="suscribe-no mono" value="no">Más tarde, seguir leyendo</button></form>
   <p class="suscribe-nota">Cancelas cuando quieras. También puedes ofrendar una sola vez.</p>
 </dialog>"""
 
