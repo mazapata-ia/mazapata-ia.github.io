@@ -435,10 +435,6 @@ def portada():
     </div>
     <div class="issue"><span class="mono">{detalle}</span></div>
   </section>"""
-    _i = dest_html.find("</section>")
-    if _i != -1:
-        _i += len("</section>")
-        dest_html = dest_html[:_i] + "\n  " + anuncio_html("anuncio-portada") + dest_html[_i:]
     cuerpo = f"""<div class="wrap">
   <section class="hero">
     <div>
@@ -448,7 +444,8 @@ def portada():
       <nav class="pills" aria-label="Ir a una sección">{pills}</nav>
     </div>
 {pantalla_html()}
-  </section>{dest_html}
+  </section>
+  {anuncio_html("anuncio-portada")}{dest_html}
 </div>"""
     ld = json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": SITIO["nombre"],
                      "url": URL + "/", "description": SITIO["descripcion"], "inLanguage": "es",
@@ -1117,11 +1114,12 @@ def redireccion(destino, texto="Ir a Quién habita"):
 # Para un anunciante real, cambia estos campos (la imagen va en assets/ del sitio).
 PUBLICIDAD = {
     "marca": "Ofrenda",
-    "titulo": "Este espacio puede acompañar tu proyecto",
-    "texto": "Editoriales, librerías, talleres y marcas afines pueden llegar a quienes leen sin prisa, con un anuncio que respeta la lectura.",
-    "enlace": "anuncia/",
-    "accion": "Anuncia en Ofrenda",
-    "imagen": None,   # p. ej. "assets/anuncio-editorial.webp" (cuadrada, 600 × 600)
+    "titulo": "¿Escribes? Tu texto puede habitar aquí",
+    "texto": "Poesía, ensayo, crónica o cuento. Envía tu propuesta: la leeremos con atención y te responderemos.",
+    "enlace": "enviar/",
+    "accion": "Envía tu propuesta",
+    "imagen": "assets/anuncio-propuesta",   # sin extensión: se usan .webp y .jpg (1200 × 960)
+    "alt": "Ilustración de un sobre verde con sello de lacre, hojas escritas, una pluma y una estampilla, sobre fondo naranja.",
 }
 
 
@@ -1132,25 +1130,26 @@ def anuncio_html(cls=""):
     rel = ' target="_blank" rel="sponsored noopener"' if externo else ""
     propio = P["marca"] == SITIO["nombre"]
     et = "Publicidad" if propio else f"Publicidad · {e(P['marca'])}"
-    img = (f'<img class="anuncio-img" src="{BASE}{e(P["imagen"])}" width="600" height="600" loading="lazy" alt="">'
+    img = (f'<picture class="anuncio-img"><source srcset="{BASE}{e(P["imagen"])}.webp" type="image/webp">'
+           f'<img src="{BASE}{e(P["imagen"])}.jpg" width="1200" height="960" loading="lazy" alt="{e(P.get("alt", ""))}"></picture>'
            if P.get("imagen") else "")
     return (f'<aside class="anuncio{(" " + cls) if cls else ""}" aria-label="Publicidad">'
             f'<p class="anuncio-et mono">{et}</p>'
             f'<a class="anuncio-cuerpo" href="{href}"{rel}>{img}<span class="anuncio-txt">'
             f'<span class="anuncio-tit">{e(P["titulo"])}</span>'
             f'<span class="anuncio-desc">{e(P["texto"])}</span>'
-            f'<span class="anuncio-accion mono">{e(P["accion"])}</span></span></a></aside>')
+            f'<span class="anuncio-accion mono">{e(P["accion"])} →</span></span></a></aside>')
 
 
 def anuncia():
     formatos = [
-        ("Tarjeta en la portada", "Aparece entre las secciones de la portada, con el mismo papel y tipografía del sitio. Una sola por vez."),
+        ("Tarjeta en la portada", "Con imagen y color, justo debajo de la apertura del sitio, antes de las secciones. Una sola por vez."),
         ("Tarjeta al final de un texto", "En Lo extenso y Lo que se lee, después de que el texto termina: nunca interrumpe la lectura."),
         ("Patrocinio de una sección", "«Con el apoyo de…» en una sección o un cuaderno, sin intervenir lo que se publica."),
     ]
     reglas = [
         "Todo anuncio dice «Publicidad» y el nombre de quien lo paga.",
-        "Sin ventanas emergentes, sin anuncios fijos que tapen el texto, sin sonido ni animación.",
+        "Sin ventanas emergentes de anunciantes, sin anuncios fijos que tapen el texto, sin sonido ni animación.",
         "Sin rastreadores ni cookies de terceros: no seguimos a quien lee.",
         "Nunca dentro de un poema ni en medio de un texto.",
         "Solo marcas y proyectos afines a la escritura, la lectura, el arte y el pensamiento. Ofrenda puede decir que no.",
