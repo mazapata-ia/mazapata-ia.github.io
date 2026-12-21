@@ -593,15 +593,21 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
     .then(function () { boton.disabled = false; empezar(); });
 })();
 
-/* Ventana «Ofrenda mensual»: aparece siempre, en cada página que se abre,
-   a los 6 s o al leer un tercio de la página. No guarda nada en el aparato. */
+/* Ventana «Ofrenda mensual»: aparece cada vez que alguien entra a Ofrenda
+   (desde un enlace, Google, redes o escribiendo la dirección), aunque ya haya venido antes.
+   Al pasar de una página a otra dentro del sitio no se repite.
+   Sale a los 6 s o al leer un tercio de la página. */
 (function () {
   var d = document.getElementById("suscribe");
   if (!d || typeof d.showModal !== "function") return;
+  var CLAVE = "ofrenda-suscribe-visita", desdeAfuera = true;
+  try { desdeAfuera = !document.referrer || new URL(document.referrer).host !== location.host; } catch (e) {}
+  if (!desdeAfuera) { try { if (sessionStorage.getItem(CLAVE)) return; } catch (e) {} }
   var hecho = false;
   function abrir() {
     if (hecho || document.querySelector("dialog[open]")) return;
     hecho = true; window.removeEventListener("scroll", alLeer);
+    try { sessionStorage.setItem(CLAVE, "1"); } catch (e) {}
     d.showModal();
   }
   function alLeer() {
