@@ -593,27 +593,31 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
     .then(function () { boton.disabled = false; empezar(); });
 })();
 
-/* Ventana «Ofrenda mensual»: aparece a los 6 s o al leer un tercio de la página,
-   una sola vez; si se cierra, no vuelve hasta dentro de 14 días. Solo localStorage. */
+/* Ventana «Ofrenda mensual»: aparece a los 6 s o al leer un tercio de la página.
+   «Más tarde» o cerrar: no vuelve en 24 horas. «Ofrendar cada mes»: no vuelve en 30 días.
+   Para verla siempre (pruebas): agrega ?ventana a la dirección. Solo localStorage, sin cookies. */
 (function () {
   var d = document.getElementById("suscribe");
   if (!d || typeof d.showModal !== "function") return;
-  var CLAVE = "ofrenda-suscribe", ESPERA = 14 * 864e5, ahora = Date.now();
-  try { var v = +localStorage.getItem(CLAVE) || 0; if (ahora - v < ESPERA) return; } catch (e) {}
+  var CLAVE = "ofrenda-suscribe", forzar = /[?&]ventana\b/.test(location.search);
+  if (!forzar) {
+    try { var hasta = +localStorage.getItem(CLAVE) || 0; if (Date.now() < hasta) return; } catch (e) {}
+  }
+  function pausa(horas) { try { localStorage.setItem(CLAVE, String(Date.now() + horas * 36e5)); } catch (e) {} }
   var hecho = false;
   function abrir() {
     if (hecho || document.querySelector("dialog[open]")) return;
     hecho = true; window.removeEventListener("scroll", alLeer);
-    try { localStorage.setItem(CLAVE, String(Date.now())); } catch (e) {}
     d.showModal();
   }
   function alLeer() {
     var h = document.documentElement.scrollHeight - innerHeight;
     if (h > 0 && scrollY / h > 0.33) abrir();
   }
-  setTimeout(abrir, 6000);
+  setTimeout(abrir, forzar ? 800 : 6000);
   window.addEventListener("scroll", alLeer, { passive: true });
   d.addEventListener("click", function (ev) { if (ev.target === d) d.close(); });
+  d.addEventListener("close", function () { if (!d.dataset.si) pausa(24); });
   var si = d.querySelector(".suscribe-si");
-  if (si) si.addEventListener("click", function () { d.close(); });
+  if (si) si.addEventListener("click", function () { d.dataset.si = "1"; pausa(24 * 30); d.close(); });
 })();
