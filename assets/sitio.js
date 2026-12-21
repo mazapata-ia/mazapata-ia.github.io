@@ -592,3 +592,28 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
     .catch(function () {})
     .then(function () { boton.disabled = false; empezar(); });
 })();
+
+/* Ventana «Ofrenda mensual»: aparece a los 6 s o al leer un tercio de la página,
+   una sola vez; si se cierra, no vuelve hasta dentro de 14 días. Solo localStorage. */
+(function () {
+  var d = document.getElementById("suscribe");
+  if (!d || typeof d.showModal !== "function") return;
+  var CLAVE = "ofrenda-suscribe", ESPERA = 14 * 864e5, ahora = Date.now();
+  try { var v = +localStorage.getItem(CLAVE) || 0; if (ahora - v < ESPERA) return; } catch (e) {}
+  var hecho = false;
+  function abrir() {
+    if (hecho || document.querySelector("dialog[open]")) return;
+    hecho = true; window.removeEventListener("scroll", alLeer);
+    try { localStorage.setItem(CLAVE, String(Date.now())); } catch (e) {}
+    d.showModal();
+  }
+  function alLeer() {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    if (h > 0 && scrollY / h > 0.33) abrir();
+  }
+  setTimeout(abrir, 6000);
+  window.addEventListener("scroll", alLeer, { passive: true });
+  d.addEventListener("click", function (ev) { if (ev.target === d) d.close(); });
+  var si = d.querySelector(".suscribe-si");
+  if (si) si.addEventListener("click", function () { d.close(); });
+})();

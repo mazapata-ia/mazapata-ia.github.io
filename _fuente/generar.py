@@ -196,6 +196,28 @@ def bandera(cod):
             f'{BANDERAS[cod]}</svg>')
 
 
+SIN_VENTANA = ("ofrendar/", "apoyar/", "anuncia/", "enviar/", "terminos/", "derechos-de-autor/", "privacidad/")
+
+
+def ventana_suscripcion(ruta):
+    """Ventana «Ofrenda mensual» (como la invitación a suscribirse de los grandes medios).
+    Aparece una vez y vuelve a lo sumo cada 14 días; no usa cookies (solo el aparato del lector)."""
+    if ruta.startswith(SIN_VENTANA):
+        return ""
+    return f"""
+<dialog class="suscribe" id="suscribe" aria-labelledby="suscribe-tit">
+  <form method="dialog" class="suscribe-cerrar-f"><button class="suscribe-cerrar" value="cerrar" aria-label="Cerrar">×</button></form>
+  <picture class="suscribe-logo"><source srcset="{BASE}assets/logo-mini.webp" type="image/webp"><img src="{BASE}assets/logo-mini.png" width="60" height="80" alt=""></picture>
+  <p class="suscribe-et mono">Ofrenda mensual</p>
+  <h2 id="suscribe-tit">Sostén lo que lees, cada mes</h2>
+  <p class="suscribe-txt">Ofrenda es libre: no cobramos por leer. Vive de quienes la acompañan. Con una ofrenda pequeña cada mes, este espacio sigue escribiéndose.</p>
+  <ul class="suscribe-montos mono" aria-label="Ejemplos de ofrenda mensual"><li>US$3 / mes</li><li>US$5 / mes</li><li>US$10 / mes</li></ul>
+  <a class="suscribe-si mono" href="{BASE}ofrendar/#kofi" autofocus>Ofrendar cada mes</a>
+  <form method="dialog"><button class="suscribe-no mono" value="no">Ahora no, seguir leyendo</button></form>
+  <p class="suscribe-nota">Cancelas cuando quieras. También puedes ofrendar una sola vez.</p>
+</dialog>"""
+
+
 def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head="", banda=True):
     canon = URL + "/" + ruta
     titulo_full = (f"{SITIO['nombre']} · {SITIO['autora']}" if titulo == SITIO["nombre"]
@@ -319,7 +341,7 @@ def pagina(ruta, titulo, desc, cuerpo, indexar=True, tipo="website", extra_head=
       <a href="{BASE}terminos/">Términos y condiciones</a><a href="{BASE}derechos-de-autor/">Derechos de autor</a><a href="{BASE}privacidad/">Datos personales</a><a href="{BASE}anuncia/">Anuncia en Ofrenda</a>
     </nav>
   </div>
-</footer>
+</footer>{ventana_suscripcion(ruta)}
 <script src="{BASE}assets/sitio.js?v={VERSION}" defer></script>
 <script src="{BASE}assets/lectura.js?v={VERSION}" defer></script>
 </body>
@@ -1163,7 +1185,7 @@ def apoyar():
         cab = f'<div class="aporte-cab"><b>{e(o["plataforma"])}</b><small>{e(o.get("detalle", ""))}</small></div>'
         if tipo == "kofi" and o.get("usuario"):
             src = f'https://ko-fi.com/{e(o["usuario"])}/?hidefeed=true&amp;widget=true&amp;embed=true'
-            formas += (f'<li class="aporte">{cab}<div class="breb kofi"><div class="breb-marco">'
+            formas += (f'<li class="aporte" id="kofi">{cab}<div class="breb kofi"><div class="breb-marco">'
                        f'<p class="breb-et mono">Un gesto desde cualquier lugar</p>'
                        f'<div class="kofi-panel"><iframe id="kofiframe" src="{src}" '
                        f'title="Ofrendar en Ko-fi" loading="lazy" height="550"></iframe></div>'

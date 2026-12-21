@@ -1000,3 +1000,26 @@ html[data-lec-tema] .anuncio-cuerpo { background: color-mix(in srgb, var(--ink) 
 .anuncia aside { position: sticky; top: 24px; }
 .anuncia-nota { margin: 10px 0 0; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
 @media (max-width: 820px) { .anuncia { grid-template-columns: 1fr; } .anuncia aside { position: static; } }
+
+/* Ventana «Ofrenda mensual» */
+.suscribe { width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 34px 32px 26px; border: 0; border-radius: 6px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 60px rgba(0, 0, 0, .28); text-align: center; overflow: auto; }
+.suscribe::backdrop { background: rgba(20, 20, 18, .55); }
+.suscribe[open] { animation: suscribe-entra .35s ease both; }
+@keyframes suscribe-entra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.suscribe-cerrar-f { position: absolute; top: 10px; right: 12px; margin: 0; }
+.suscribe-cerrar { background: none; border: 0; font-size: 28px; line-height: 1; color: var(--ink-soft); cursor: pointer; padding: 4px 8px; }
+.suscribe-logo img { display: block; width: 48px; height: auto; margin: 0 auto 14px; }
+.suscribe-et { margin: 0; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); }
+.suscribe h2 { margin: 10px 0 12px; font-family: var(--display); font-style: italic; font-weight: 400; font-size: clamp(27px, 6vw, 34px); line-height: 1.12; }
+.suscribe-txt { margin: 0 auto 18px; max-width: 36ch; font-size: 16px; line-height: 1.55; color: var(--ink-soft); }
+.suscribe-montos { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 20px; padding: 0; }
+.suscribe-montos li { border: 1px solid var(--rule); border-radius: 999px; padding: 7px 12px; font-size: 11px; letter-spacing: .1em; }
+.suscribe-si { display: block; padding: 15px 20px; background: var(--accent); color: #F2EEE8; border-radius: 999px; text-decoration: none; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+.suscribe-si:hover { background: var(--ink); }
+.suscribe form[method="dialog"]:not(.suscribe-cerrar-f) { margin: 0; }
+.suscribe-no { margin-top: 10px; background: none; border: 0; padding: 10px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.suscribe-nota { margin: 6px 0 0; font-size: 13px; color: var(--ink-soft); }
+.suscribe :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .suscribe[open] { animation: none; } }
+html[data-lec-anim="ninguna"] .suscribe[open] { animation: none; }
+@media print { .suscribe { display: none; } }
