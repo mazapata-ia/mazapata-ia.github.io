@@ -288,6 +288,10 @@ picture.cubierta img { display: block; width: 100%; aspect-ratio: 3 / 4; object-
 .pantalla-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid rgba(242, 238, 232, .25); }
 .pantalla-fuente { color: var(--paper); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; text-underline-offset: 3px; }
 .pantalla-otro { background: var(--paper); color: var(--ink); border: 0; border-radius: 999px; padding: 9px 16px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.pantalla-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pantalla-ofrendar { display: inline-block; background: transparent; color: var(--paper); border: 1px solid var(--paper); border-radius: 999px; padding: 8px 16px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.pantalla-ofrendar:hover { background: var(--paper); color: var(--ink); }
+.pantalla-ofrendar:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
 @media (max-width: 980px) { .hero { grid-template-columns: minmax(0, 1fr) 300px; } }
 @media (max-width: 620px) {
   .hero { grid-template-columns: 1fr; }
@@ -300,6 +304,7 @@ picture.cubierta img { display: block; width: 100%; aspect-ratio: 3 / 4; object-
 .habita { grid-template-columns: minmax(0, 1fr) minmax(260px, 400px); align-items: start; }
 .habita .nombre { font-family: var(--display); font-style: italic; font-size: clamp(26px, 3vw, 36px); margin: 18px 0 0; color: var(--accent); }
 .habita .big { margin-top: 26px; }
+.habita .habita-texto { margin-top: 8px; }
 .contacto { margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--ink); max-width: 60ch; display: grid; gap: 8px; }
 .contacto .mono { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
 .correo { font-family: var(--display); font-size: clamp(20px, 2.2vw, 26px); color: var(--ink); text-underline-offset: 4px; word-break: break-all; }
@@ -567,6 +572,9 @@ html[data-lec-tema] :is(.pantalla-marco) { border-color: color-mix(in srgb, var(
 html[data-lec-tema] :is(.pantalla-pie, .breb-nota) { border-color: color-mix(in srgb, var(--banda-texto) 25%, transparent); }
 html[data-lec-tema] :is(.pantalla-fuente, .breb .llave) { color: var(--banda-texto); }
 html[data-lec-tema] :is(.pantalla-otro, .breb .copiar) { background: var(--banda-texto); color: var(--banda); }
+html[data-lec-tema] .pantalla-ofrendar { background: transparent; color: var(--banda-texto); border-color: var(--banda-texto); }
+html[data-lec-tema] .pantalla-ofrendar:hover { background: var(--banda-texto); color: var(--banda); }
+html[data-lec-tema] .pantalla-ofrendar:focus-visible { outline-color: var(--banda-texto); }
 html[data-lec-tema] .btn-light { border-color: var(--banda-texto); color: var(--banda-texto); }
 html[data-lec-tema] .btn-light:hover { background: var(--banda-texto); color: var(--banda); }
 html[data-lec-tema] :is(.libro-tapa, .btn-compra, .cover .tab) { color: var(--paper); }

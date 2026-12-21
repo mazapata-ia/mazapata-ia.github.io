@@ -370,7 +370,8 @@ def pantalla_html():
             f'<p class="pantalla-et mono">Al azar</p>'
             f'<div class="pantalla-texto" aria-live="off">{estrofas}</div>'
             f'<div class="pantalla-pie"><a class="pantalla-fuente mono" href="{a["url"]}">{e(a["fuente"])}</a>'
-            f'<button class="pantalla-otro mono" type="button" hidden>Otro poema</button></div>'
+            f'<div class="pantalla-acciones"><button class="pantalla-otro mono" type="button" hidden>Otro poema</button>'
+            f'<a class="pantalla-ofrendar mono" href="{BASE}ofrendar/">Ofrendar</a></div></div>'
             f'</div></aside><script type="application/json" id="pantalla-datos">{datos}</script>')
 
 def portada():
@@ -783,6 +784,16 @@ def escrito(x):
                   indexar=not x.get("muestra"), tipo="article", extra_head=extra)
 
 
+# Texto de presentación de «Quién habita»: de la autora, tal como lo entregó
+# (sin corregir puntuación, tildes ni espacios). Cada elemento es un párrafo.
+HABITA = [
+    "Estudiante de Comunicación Social y Periodismo con un enfoque en el análisis de los datos.",
+    "Desde muy temprano, las particularidades de mi entorno despertaron en mí una pregunta constante por el porqué del entorno en mi vida. Eso me conllevó a tener una mirada profunda hacia a mi familia. Y que debía hacer para cambiar muchas cosas que me cuestionaba, no materialmente, sino mentalmente.",
+    "Después de años de observación y cuestionamientos, descubrí las diferentes formas de arte que habitaban en mi persona, en especial el arte de escribir, era como si mi cerebro enviara unas particulares ondas a mis manos, para que ellas pudieran explicar lo que mi boca no podía hacer en el momento.",
+    "Esta pagina es llamada Ofrenda, como una forma de agradecimiento al conocimiento, a las personas y a Dios.  Es un medio artístico que te permite esbozar aquello que sientes, sin temor a que se pueda decir sobre tu obra, porque solo nosotros mismos somos quien conocemos la historia.",
+]
+
+
 def quien_habita():
     usuario, dominio = "mazapatatrabajo", "gmail.com"
     cuerpo = f"""<div class="wrap"><section class="page habita">
@@ -790,7 +801,10 @@ def quien_habita():
     <p class="mono">IV — Quién habita</p>
     <h1>Quién habita</h1>
     <p class="nombre" translate="no">{e(SITIO['autora'])}</p>
-    <p class="big">Pronto, unas palabras sobre quien escribe estas páginas: de dónde viene su escritura, qué la mueve y desde dónde mira el mundo.</p>
+    <p class="big">{e(HABITA[0])}</p>
+    <div class="prose habita-texto">
+      {"".join(f"<p>{e(p)}</p>" for p in HABITA[1:])}
+    </div>
     <div class="contacto">
       <span class="mono">Escríbeme</span>
       <a class="correo" data-u="{usuario}" data-d="{dominio}" href="#">{usuario} [arroba] {dominio.replace(".", " [punto] ")}</a>
