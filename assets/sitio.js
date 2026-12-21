@@ -593,17 +593,11 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
     .then(function () { boton.disabled = false; empezar(); });
 })();
 
-/* Ventana «Ofrenda mensual»: aparece a los 6 s o al leer un tercio de la página.
-   «Más tarde» o cerrar: no vuelve en 24 horas. «Ofrendar cada mes»: no vuelve en 30 días.
-   Para verla siempre (pruebas): agrega ?ventana a la dirección. Solo localStorage, sin cookies. */
+/* Ventana «Ofrenda mensual»: aparece siempre, en cada página que se abre,
+   a los 6 s o al leer un tercio de la página. No guarda nada en el aparato. */
 (function () {
   var d = document.getElementById("suscribe");
   if (!d || typeof d.showModal !== "function") return;
-  var CLAVE = "ofrenda-suscribe", forzar = /[?&]ventana\b/.test(location.search);
-  if (!forzar) {
-    try { var hasta = +localStorage.getItem(CLAVE) || 0; if (Date.now() < hasta) return; } catch (e) {}
-  }
-  function pausa(horas) { try { localStorage.setItem(CLAVE, String(Date.now() + horas * 36e5)); } catch (e) {} }
   var hecho = false;
   function abrir() {
     if (hecho || document.querySelector("dialog[open]")) return;
@@ -614,10 +608,9 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
     var h = document.documentElement.scrollHeight - innerHeight;
     if (h > 0 && scrollY / h > 0.33) abrir();
   }
-  setTimeout(abrir, forzar ? 800 : 6000);
+  setTimeout(abrir, 6000);
   window.addEventListener("scroll", alLeer, { passive: true });
   d.addEventListener("click", function (ev) { if (ev.target === d) d.close(); });
-  d.addEventListener("close", function () { if (!d.dataset.si) pausa(24); });
   var si = d.querySelector(".suscribe-si");
-  if (si) si.addEventListener("click", function () { d.dataset.si = "1"; pausa(24 * 30); d.close(); });
+  if (si) si.addEventListener("click", function () { d.close(); });
 })();
