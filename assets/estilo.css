@@ -1044,3 +1044,11 @@ html[data-lec-anim="ninguna"] .suscribe[open] { animation: none; }
 .eleccion { margin: 0 0 14px; padding: 16px 18px; background: #D9773A; color: #1F1D1A; border-radius: 6px; }
 .eleccion-tit { margin: 0 0 6px; font-family: var(--display); font-style: italic; font-size: 22px; }
 .eleccion-pasos { margin: 0; padding-left: 20px; font-size: 15.5px; line-height: 1.5; }
+
+/* Descargar PDF (textos largos) */
+.descargar { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); text-decoration: none; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; transition: background .15s, color .15s; }
+.descargar:hover { background: var(--accent); color: var(--paper); }
+.descargar:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.descargar-lado { margin: 0 0 6px; width: max-content; justify-self: start; align-self: start; }
+.descargar-final { margin: 26px 0 0; }
+@media print { .descargar { display: none; } }

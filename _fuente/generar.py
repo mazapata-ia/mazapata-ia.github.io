@@ -67,6 +67,25 @@ def texto_plano(x):
     return re.sub(r"<[^>]+>", " ", html.unescape(x.get("cuerpo_html", "")))
 
 
+def tiene_pdf(x):
+    return x.get("seccion") in ("largos", "lecturas") and not x.get("poemas") and bool(x.get("cuerpo_html"))
+
+
+def pdf_nombre(x):
+    return f"ofrenda-{x['id']}.pdf"
+
+
+def _corto(x, n=6):
+    t = x["titulo"].split(":")[0].strip()
+    pal = t.split()
+    return " ".join(pal[:n]) + ("…" if len(pal) > n else "")
+
+
+def pdf_amigable(x):
+    limpio = re.sub(r"[^\w .-]", "", f"Ofrenda - {_corto(x, 5)} - {x.get('autor', SITIO['autora'])}".replace("…", ""))
+    return re.sub(r"\s+", " ", limpio).strip() + ".pdf"
+
+
 def minutos(x):
     return max(1, round(len(texto_plano(x).split()) / 210))
 
@@ -783,6 +802,10 @@ def escrito(x):
             if x.get("referencias_html") else "")
     firma = ('<p class="hecho-por">' + "<br>".join(e(l) for l in x["firma"]) + '</p>') if x.get("firma") else ""
     coms = comentarios_html(x) if x.get("comentarios") else ""
+    pdf_ok = tiene_pdf(x)
+    descarga = lambda cls: (f'<a class="descargar mono {cls}" href="{BASE}descargas/{pdf_nombre(x)}" download="{e(pdf_amigable(x))}">'
+                            f'<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+                            f'<span>Descargar PDF</span></a>') if pdf_ok else ""
     cta = (f'<aside class="cta-ofrenda" aria-label="Ofrendar a este espacio"><div><p class="cta-tit">¿Te acompañó este texto?</p>'
            f'<p class="cta-txt">Ofrenda se sostiene con los aportes libres de quienes leen. Con lo que puedas, este espacio sigue creciendo.</p></div>'
            f'<a class="cta-btn mono" href="{BASE}ofrendar/">Ofrendar a este espacio</a></aside>')
@@ -790,7 +813,7 @@ def escrito(x):
     cuerpo = f"""<div class="wrap">
   <a class="back mono" href="{BASE}{x['seccion']}/{genero_de(x)['id']}/">← {e(genero_de(x)['nombre'])} · {e(S['nombre'])}</a>
   <article class="article">
-    <div class="lado"><dl class="meta">{meta}</dl>{lado}</div>
+    <div class="lado"><dl class="meta">{meta}</dl>{descarga("descargar-lado")}{lado}</div>
     <div>
       <h1 class="art-title{" largo" if len(x['titulo']) > 60 else ""}">{e(x['titulo'])}{tag}</h1>
       {obra(x, "art-obra")}
@@ -800,6 +823,7 @@ def escrito(x):
 {cuerpo_html(x)}
       </div>
       {firma}
+      {descarga("descargar-final")}
       {cta}
       {anuncio_html("anuncio-texto") if not x.get("poemas") and x["seccion"] in ("largos", "lecturas") else ""}
       {coms}
@@ -1296,4 +1320,7 @@ sm = "".join(f"<url><loc>{e(URL + '/' + u)}</loc>{f'<lastmod>{m}</lastmod>' if m
 escribir("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + sm + "</urlset>\n")
 escribir("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {URL}/sitemap.xml\n")
+import pdf as _pdf
+_pdf.crear([x for x in ESCRITOS if tiene_pdf(x)], SITIO, fecha_larga, minutos,
+           lambda x: URL + "/escritos/" + x["id"] + "/", pdf_nombre, lambda x: _corto(x, 6))
 print(f"Sitio generado: {len(CUADERNOS)} cuadernos, {len(ESCRITOS)} escritos, {len(urls)} direcciones en el sitemap.")
