@@ -805,7 +805,7 @@ def escrito(x):
     pdf_ok = tiene_pdf(x)
     descarga = lambda cls: (f'<a class="descargar mono {cls}" href="{BASE}descargas/{pdf_nombre(x)}" download="{e(pdf_amigable(x))}">'
                             f'<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-                            f'<span>Descargar PDF</span></a>') if pdf_ok else ""
+                            f'<span>Descargar texto en PDF</span></a>') if pdf_ok else ""
     cta = (f'<aside class="cta-ofrenda" aria-label="Ofrendar a este espacio"><div><p class="cta-tit">¿Te acompañó este texto?</p>'
            f'<p class="cta-txt">Ofrenda se sostiene con los aportes libres de quienes leen. Con lo que puedas, este espacio sigue creciendo.</p></div>'
            f'<a class="cta-btn mono" href="{BASE}ofrendar/">Ofrendar a este espacio</a></aside>')
