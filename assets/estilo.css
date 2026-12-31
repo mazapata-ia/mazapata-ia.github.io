@@ -1056,3 +1056,6 @@ html[data-lec-anim="ninguna"] .suscribe[open] { animation: none; }
 @media (max-width: 620px) { .tapa-num { top: 14px; right: 12px; font-size: 11px; padding: 2px 8px; } }
 .tapa:has(.tapa-num) .tapa-autor { padding-right: 46px; }
 @media (max-width: 620px) { .tapa:has(.tapa-num) .tapa-autor { padding-right: 34px; } }
+.suscribe-unavez { color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.suscribe-unavez:hover { color: var(--ink); }
+#una-vez { scroll-margin-top: 24px; }

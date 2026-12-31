@@ -631,3 +631,7 @@ document.querySelectorAll("a.correo[data-u]").forEach(function (a) {
   caja.querySelector(".eleccion-num").textContent = m;
   caja.hidden = false;
 })();
+(function () {
+  var d = document.getElementById("suscribe"), a = d && d.querySelector(".suscribe-unavez");
+  if (a) a.addEventListener("click", function () { d.close(); });
+})();

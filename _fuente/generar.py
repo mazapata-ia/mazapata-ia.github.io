@@ -265,7 +265,7 @@ def ventana_suscripcion(ruta):
   <div class="suscribe-montos">{montos}</div>
   <a class="suscribe-si mono" href="{BASE}ofrendar/?frecuencia=mensual#kofi">Otro monto cada mes</a>
   <form method="dialog"><button class="suscribe-no mono" value="no">Más tarde, seguir leyendo</button></form>
-  <p class="suscribe-nota">Cancelas cuando quieras. También puedes ofrendar una sola vez.</p>
+  <p class="suscribe-nota">Cancelas cuando quieras. También puedes ofrendar <a class="suscribe-unavez" href="{BASE}ofrendar/#una-vez">una sola vez</a>.</p>
 </dialog>"""
 
 
@@ -1272,7 +1272,7 @@ def apoyar():
     <p class="mono">V — Ofrendar</p>
     <h1>Ofrendar</h1>
     <p class="ofrendar-sub">Sostén este espacio con lo que quieras dar, una vez o cada mes.</p>
-    <ul class="ways">{formas}</ul>
+    <ul class="ways" id="una-vez">{formas}</ul>
     <div class="ofrendar-porque"><p class="mono">Por qué ofrendar</p><p>{e(A.get("texto", ""))}</p></div>
     <p class="note">Las ofrendas se procesan en la plataforma elegida; este sitio no guarda datos de pago. Gracias por leer.</p>
   </div>
