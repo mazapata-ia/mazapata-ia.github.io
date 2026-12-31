@@ -183,6 +183,23 @@ def url_cuaderno(C):
     return f"{BASE}breves/poesia/{C['id']}/"
 
 
+POEMAS_POR_CUADERNO = 20   # cada cuaderno se cierra al llegar a 20 poemas; el siguiente abre uno nuevo
+ROMANOS = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
+for _C in CUADERNOS:
+    if len(_C["poemas"]) > POEMAS_POR_CUADERNO:
+        raise SystemExit(f"El cuaderno {_C['id']} tiene {len(_C['poemas'])} poemas; el máximo es {POEMAS_POR_CUADERNO}. Abre uno nuevo.")
+
+
+def varios_cuadernos(C):
+    return sum(1 for D in CUADERNOS if D["autor"] == C["autor"] and bool(D.get("muestra")) == bool(C.get("muestra"))) > 1
+
+
+def nombre_cuaderno(C):
+    """«Cuaderno de X» o, si el autor tiene varios, «Cuaderno II de X»."""
+    num = f" {ROMANOS[C.get('numero', 1)]}" if varios_cuadernos(C) else ""
+    return f"Cuaderno{num} de {C['autor']}"
+
+
 def poemas_de(n):
     return "1 poema" if n == 1 else f"{n} poemas"
 n = 0
@@ -404,9 +421,9 @@ def pantalla_html():
     pool = []
     for C in CUADERNOS_PUB:
         n = len(C["poemas"])
-        nombre = C["autor"] + (" (muestra)" if C.get("muestra") else "")
+        nombre = nombre_cuaderno(C) + (" (muestra)" if C.get("muestra") else "")
         for i, t in enumerate(C["poemas"], 1):
-            pool.append({"t": NUM_POEMA.sub("", t, count=1), "fuente": f"Cuaderno de {nombre} · {i} / {n}",
+            pool.append({"t": NUM_POEMA.sub("", t, count=1), "fuente": f"{nombre} · {i} / {n}",
                          "url": f"{url_cuaderno(C)}#poema-{i}"})
     for x in sorted(ESCRITOS, key=lambda y: (y["fecha"], y.get("numero", 0))):
         if x.get("muestra"):
@@ -493,6 +510,7 @@ def cuaderno(C):
     poemas = C["poemas"]
     n = len(poemas) + (1 if C.get("sobre") else 0) + 1  # + hoja final
     autor = e(C["autor"])
+    titulo_c = e(nombre_cuaderno(C))
     tag = MUESTRA_TAG if C.get("muestra") else ""
     hojas = ""
     for i, t in enumerate(poemas, 1):
@@ -514,9 +532,9 @@ def cuaderno(C):
     hojas += (f'<article class="hoja sobre hoja-final" id="poema-{n}" data-n="{n}" aria-label="Final del cuaderno">'
               f'<div class="hoja-texto"><p class="sobre-et mono">Fin del cuaderno</p>'
               f'<p class="sobre-nombre">Si este cuaderno te acompañó</p>'
-              f'<p>Ofrenda es gratis y sin anuncios. Puedes sostenerla ofrendando, o compartir estos poemas con alguien.</p>'
+              f'<p>Leer en Ofrenda es libre. Ofrendando, este espacio sigue escribiéndose; también puedes compartir estos poemas con alguien.</p>'
               f'<p class="final-acciones"><a class="btn-principal mono" href="{BASE}ofrendar/">Ofrendar</a>'
-              f'<button class="final-compartir mono" type="button" data-url="{URL}{url_cuaderno(C)}" data-titulo="Cuaderno de {autor} · Ofrenda">Compartir el cuaderno</button></p>'
+              f'<button class="final-compartir mono" type="button" data-url="{URL}{url_cuaderno(C)}" data-titulo="{titulo_c} · Ofrenda">Compartir el cuaderno</button></p>'
               f'<p class="final-estado" role="status" aria-live="polite"></p>'
               f'<p class="final-mas"><a href="#poema-1">Volver al primer poema</a> · <a href="{BASE}enviar/">¿Escribes? Envía tu propuesta</a></p>'
               f'</div><p class="folio mono">{n}</p></article>')
@@ -524,10 +542,10 @@ def cuaderno(C):
   <a class="back mono" href="{BASE}breves/poesia/">← Poesía · cuadernos</a>
   <header class="sec-head">
     <span class="roman">{S['num']}</span>
-    <h1>Cuaderno de {autor}{tag}</h1>
-    <p class="mono">{e(S['nombre'])} · Poesía · {poemas_de(len(poemas))}</p>
+    <h1>{titulo_c}{tag}</h1>
+    <p class="mono">{e(S['nombre'])} · Poesía · {poemas_de(len(poemas))}{" de " + str(POEMAS_POR_CUADERNO) + " · en curso" if len(poemas) < POEMAS_POR_CUADERNO and not C.get("muestra") else ""}</p>
   </header>
-  <section class="cuaderno" aria-label="Cuaderno de {autor}">
+  <section class="cuaderno" aria-label="{titulo_c}">
     <nav class="pasar" aria-label="Pasar página">
       <button class="ant mono" type="button" aria-label="Página anterior">← Anterior</button>
       <span class="cuenta mono"><label class="lec-sr" for="ir-pagina">Ir a la página</label><input id="ir-pagina" class="ir-pagina" type="number" min="1" max="{n}" value="1" inputmode="numeric" aria-describedby="total-paginas"><span id="total-paginas">/ {n}</span></span><span class="lec-sr" id="pagina-estado" aria-live="polite"></span>
@@ -537,8 +555,8 @@ def cuaderno(C):
     <p class="pista mono">Desliza o usa las flechas para pasar la página</p>
   </section>
 </div>"""
-    return pagina(f"breves/poesia/{C['id']}/", f"Cuaderno de {C['autor']}",
-                  f"Cuaderno de poesía de {C['autor']} en Ofrenda.", cuerpo, indexar=not C.get("muestra"))
+    return pagina(f"breves/poesia/{C['id']}/", nombre_cuaderno(C),
+                  f"{nombre_cuaderno(C)}: poesía en Ofrenda.", cuerpo, indexar=not C.get("muestra"))
 
 
 def libro(L):
@@ -596,8 +614,9 @@ def estanteria():
         tag = MUESTRA_TAG if C.get("muestra") else ""
         tapas += (f'<li><a class="tapa" href="{url_cuaderno(C)}">'
                   f'<span class="tapa-autor">Cuaderno de Poesía</span>{tag}'
+                  + (f'<span class="tapa-num mono">{ROMANOS[C.get("numero", 1)]}</span>' if varios_cuadernos(C) else "") +
                   f'<span class="tapa-pie mono"><strong class="tapa-firma" translate="no">{e(C["autor"])}</strong>'
-                  f'{poemas_de(len(C["poemas"]))} · {mes_anio(C["fecha"])}</span></a></li>')
+                  f'{poemas_de(len(C["poemas"]))}{" · en curso" if len(C["poemas"]) < POEMAS_POR_CUADERNO and not C.get("muestra") else ""} · {mes_anio(C["fecha"])}</span></a></li>')
     # cuaderno de una sola hoja: invitación a enviar poemas
     tapas += (f'<li><a class="tapa tapa-invita" href="{BASE}enviar/">'
               f'<span class="tapa-et mono">Una hoja en blanco</span>'
