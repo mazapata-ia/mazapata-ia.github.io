@@ -2,7 +2,7 @@
 
 La llama generar.py al final. Cada revista lleva: portada con el grabado completo de
 Ofrenda, apertura con el dibujo del hilo, página de título, un poema por página (texto
-exactamente como está publicado), cierre con derechos y contraportada.
+exactamente como está publicado) y contraportada con los derechos.
 
 Necesita Playwright con Chrome (para medir cada poema y elegir el tamaño de letra),
 Pillow, fonttools y brotli. Si faltan, generar.py sigue y deja las revistas que ya existen.
@@ -64,17 +64,12 @@ a {{ color: inherit; }}
 .plena {{ background: #2F4643; color: #F2EEE8; }}
 .plena .cabeza, .plena .folio, .plena .sigue {{ color: #C3CECA; }}
 
-/* Cierre */
-.cierre .caja {{ position: absolute; left: 96px; right: 96px; top: 190px; }}
-.cierre h2 {{ font-style: italic; font-size: 82px; line-height: 1.08; margin: 26px 0 40px; }}
-.cierre .caja p {{ font-size: 38px; line-height: 1.46; margin: 0 0 26px; }}
-.cierre .caja p.mono {{ font-size: 23px; margin: 0; color: #4E6B67; }}
-.cierre .boton {{ display: inline-block; margin: 14px 0 0; padding: 22px 46px; background: #4E6B67; color: #F2EEE8; text-decoration: none; border-radius: 60px; }}
-.cierre .legal {{ position: absolute; left: 96px; right: 96px; bottom: 100px; padding-top: 28px; border-top: 2px solid #CDC6BA; font-size: 28px; line-height: 1.45; color: #5E5A53; }}
+/* Contraportada */
 .contra {{ background: #1B1A18; color: #F2EEE8; text-align: center; }}
 .contra img {{ position: absolute; left: 350px; top: 420px; width: 300px; height: 400px; }}
 .contra .marca {{ position: absolute; left: 0; right: 0; top: 870px; font-style: italic; font-size: 92px; line-height: 1.1; }}
 .contra .mono {{ position: absolute; left: 0; right: 0; top: 1000px; color: #C9C3B8; }}
+.contra .legal {{ position: absolute; left: 90px; right: 90px; bottom: 90px; font-size: 27px; line-height: 1.5; color: #C9C3B8; }}
 """
 
 
@@ -246,16 +241,9 @@ def crear(cuadernos, sitio, url_de, nombre_de, archivo_de, romano_de, limpiar, m
                           f'<div class="poema" style="top:{y}px;font-size:{tam}px;line-height:{alto}px">{_estrofas(bl, alto)}</div>'
                           + ('<p class="sigue mono">Sigue →</p>' if k < len(partes) - 1 else "") +
                           f'<p class="folio mono">{i}</p>')
-            sigue = (f'<p>Este cuaderno sigue escribiéndose: va en {n} de {maximo} poemas. Para leer los nuevos, vuelve a descargarlo en <a href="{url}">Ofrenda</a>.</p>'
-                     if en_curso else "")
-            poner("cierre", "Fin del cuaderno", "cierre",
-                  f'<div class="caja"><p class="mono">Fin del cuaderno</p><h2>Si este cuaderno te acompañó</h2>'
-                  f'<p>Leer en Ofrenda es libre. Ofrendando, este espacio sigue escribiéndose.</p>{sigue}'
-                  f'<a class="boton mono" href="{sitio["url"]}/ofrendar/">Ofrendar</a></div>'
-                  f'<p class="legal">© {C["fecha"][:4]} {esc(autor)}. Todos los derechos reservados. Puedes guardar esta revista para tu lectura personal y compartir el enlace del cuaderno. '
-                  f'Para reproducir los poemas necesitas autorización escrita de quien los firma: <a href="{sitio["url"]}/derechos-de-autor/">derechos de autor</a>.</p>')
             poner("contraportada", None, "contra",
-                  f'<img src="../imagenes/grabado.jpg" alt=""/><p class="marca">Ofrenda</p><p class="mono">{web}</p>')
+                  f'<img src="../imagenes/grabado.jpg" alt=""/><p class="marca">Ofrenda</p><p class="mono">{web}</p>'
+                  f'<p class="legal">© {C["fecha"][:4]} {esc(autor)}. Todos los derechos reservados.<br/>Para reproducir los poemas necesitas permiso escrito de quien los firma.</p>')
 
             # la portada completa también como imagen, para la biblioteca del lector
             import base64
