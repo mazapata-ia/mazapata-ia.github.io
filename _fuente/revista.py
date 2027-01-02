@@ -217,7 +217,8 @@ def crear(cuadernos, sitio, url_de, nombre_de, archivo_de, romano_de, limpiar, m
                   f'<div class="banda"><p class="marca">Ofrenda</p><p class="datos">Cuaderno de Poesía{" " + num if num else ""}<br/><strong>{esc(autor)}</strong></p></div>')
             poner("apertura", None, "apertura",
                   '<img src="../imagenes/hilo.png" alt="Dibujo en línea verde: una persona sostiene un hilo que termina en un enredo."/>'
-                  f'<p class="credito mono">Dibujo de {esc(sitio["autora"])}</p>')
+                  # en los cuadernos de voces invitadas se nombra a la autora del dibujo
+                  f'<p class="credito mono">{"Ilustración propia" if autor == sitio["autora"] else "Ilustración de " + esc(sitio["autora"])}</p>')
             poner("titulo", "Cuaderno", "titulo",
                   (f'<p class="num">{num}</p>' if num else "") +
                   f'<h1>Cuaderno<br/>de Poesía</h1><p class="autor">{esc(autor)}</p>'
