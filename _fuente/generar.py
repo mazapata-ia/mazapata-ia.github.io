@@ -513,6 +513,7 @@ def cuaderno(C):
     titulo_c = e(nombre_cuaderno(C))
     tag = MUESTRA_TAG if C.get("muestra") else ""
     hojas = ""
+    anios = C.get("anios", [])   # año propio de los poemas anteriores al año de la última fecha
     for i, t in enumerate(poemas, 1):
         resto = NUM_POEMA.sub("", t, count=1)
         bloques = [q for q in re.split(r"\n[ \t]*\n", resto) if q]
@@ -522,7 +523,7 @@ def cuaderno(C):
         corta = renglones <= 9
         extra = f' corta" style="--arriba:{max(0, (13 - renglones) // 2)}' if corta else ""
         hojas += (f'<article class="hoja{extra}" id="poema-{i}" data-n="{i}" aria-label="Página {i} de {n}, de {autor}">'
-                  f'<p class="hoja-autor" translate="no">{autor} · {C["fecha"][:4]}</p>'
+                  f'<p class="hoja-autor" translate="no">{autor} · {anios[i-1] if i <= len(anios) else C["fecha"][:4]}</p>'
                   f'<div class="hoja-texto">{estrofas}</div><p class="folio mono">{i}</p></article>')
     if C.get("sobre"):
         ns = len(poemas) + 1
