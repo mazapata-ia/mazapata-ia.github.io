@@ -1059,3 +1059,7 @@ html[data-lec-anim="ninguna"] .suscribe[open] { animation: none; }
 .suscribe-unavez { color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .suscribe-unavez:hover { color: var(--ink); }
 #una-vez { scroll-margin-top: 24px; }
+/* Descargar el cuaderno como revista */
+.bajar-revista { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 18px 0 0; }
+.bajar-revista p { margin: 0; max-width: 46ch; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
+@media print { .bajar-revista { display: none; } }

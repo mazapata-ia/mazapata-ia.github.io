@@ -200,6 +200,20 @@ def nombre_cuaderno(C):
     return f"Cuaderno{num} de {C['autor']}"
 
 
+def revista_nombre(C):
+    return f"ofrenda-cuaderno-{C['id']}.epub"
+
+
+def boton_revista(C):
+    """Descarga del cuaderno como revista digital (la crea revista.py)."""
+    if C.get("muestra"):
+        return ""
+    return (f'<div class="bajar-revista"><a class="descargar mono" href="{BASE}descargas/{revista_nombre(C)}" download="Ofrenda - {e(nombre_cuaderno(C))}.epub">'
+            f'<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            f'<span>Descargar la revista</span></a>'
+            f'<p>Ábrela en Libros (iPhone, iPad, Mac) o en Google Play Libros (Android) y pasa las páginas sin conexión.</p></div>')
+
+
 def poemas_de(n):
     return "1 poema" if n == 1 else f"{n} poemas"
 n = 0
@@ -545,6 +559,7 @@ def cuaderno(C):
     <span class="roman">{S['num']}</span>
     <h1>{titulo_c}{tag}</h1>
     <p class="mono">{e(S['nombre'])} · Poesía · {poemas_de(len(poemas))}{" de " + str(POEMAS_POR_CUADERNO) + " · en curso" if len(poemas) < POEMAS_POR_CUADERNO and not C.get("muestra") else ""}</p>
+    {boton_revista(C)}
   </header>
   <section class="cuaderno" aria-label="{titulo_c}">
     <nav class="pasar" aria-label="Pasar página">
@@ -1343,4 +1358,8 @@ escribir("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {URL}/sitemap.xml\n
 import pdf as _pdf
 _pdf.crear([x for x in ESCRITOS if tiene_pdf(x)], SITIO, fecha_larga, minutos,
            lambda x: URL + "/escritos/" + x["id"] + "/", pdf_nombre, lambda x: _corto(x, 6))
+import revista as _revista
+_revista.crear(CUADERNOS_PUB, SITIO, lambda C: URL + url_cuaderno(C), nombre_cuaderno, revista_nombre,
+               lambda C: ROMANOS[C.get("numero", 1)] if varios_cuadernos(C) else "",
+               lambda t: NUM_POEMA.sub("", t, count=1), mes_anio, POEMAS_POR_CUADERNO)
 print(f"Sitio generado: {len(CUADERNOS)} cuadernos, {len(ESCRITOS)} escritos, {len(urls)} direcciones en el sitemap.")
